@@ -8,7 +8,10 @@ from app.schemas.recipe import (
     RecipeIngredientUpdate, RecipeRead, RecipeShort, RecipeUpdate,
     RecipeWithIngredients,
 )
-from app.schemas.reference import ReferenceCreate, ReferenceRead, ReferenceUpdate
+from app.schemas.reference import (
+    ReferenceCreate, ReferenceRead, ReferenceUpdate,
+    CountryCreate,CountryRead, CountryUpdate,
+)
 
 __all__ = [
     "DishCreate", "DishRead", "DishUpdate", "DishWithRecipes",
@@ -16,5 +19,6 @@ __all__ = [
     "RecipeCreate", "RecipeIngredientCreate", "RecipeIngredientRead",
     "RecipeIngredientUpdate", "RecipeRead", "RecipeShort", "RecipeUpdate",
     "RecipeWithIngredients",
-    "ReferenceCreate", "ReferenceRead", "ReferenceUpdate",
+    "ReferenceCreate", "ReferenceRead", "ReferenceUpdate", "CountryCreate",
+    "CountryRead", "CountryUpdate",
 ]
