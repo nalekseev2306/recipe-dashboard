@@ -10,5 +10,12 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     SQL_ECHO: bool = False
 
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRE_MINUTES: int = 120
+
+    ADMIN_EMAIL: str = "admin@example.com"
+    ADMIN_PASSWORD: str = "admin123"
+
 
 settings = Settings()
