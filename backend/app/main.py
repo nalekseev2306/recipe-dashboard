@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.core.auth import hash_password
 from app.db.database import SessionLocal
 from app.db.queries import users as user_queries
-from app.routers import auth, references
+from app.routers import auth, references, products
 
 
 @asynccontextmanager
@@ -40,3 +40,4 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(references.router)
 app.include_router(references.countries_router)
+app.include_router(products.router)
