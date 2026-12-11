@@ -6,7 +6,6 @@ from app.schemas.product import (
 from app.schemas.recipe import (
     RecipeCreate, RecipeIngredientCreate, RecipeIngredientRead,
     RecipeIngredientUpdate, RecipeRead, RecipeShort, RecipeUpdate,
-    RecipeWithIngredients,
 )
 from app.schemas.reference import (
     ReferenceCreate, ReferenceRead, ReferenceUpdate,
@@ -19,7 +18,6 @@ __all__ = [
     "ProductCreate", "ProductReadAdmin", "ProductReadUser", "ProductUpdate",
     "RecipeCreate", "RecipeIngredientCreate", "RecipeIngredientRead",
     "RecipeIngredientUpdate", "RecipeRead", "RecipeShort", "RecipeUpdate",
-    "RecipeWithIngredients",
     "ReferenceCreate", "ReferenceRead", "ReferenceUpdate", "CountryCreate",
     "CountryRead", "CountryUpdate",
 ]

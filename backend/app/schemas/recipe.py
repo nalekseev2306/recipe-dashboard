@@ -5,22 +5,20 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.schemas.reference import ReferenceRead
 
 
-class RecipeIngredientBase(BaseModel):
+class RecipeIngredientCreate(BaseModel):
     products_id: int
     quantity: Decimal = Field(..., gt=0, max_digits=10, decimal_places=3)
-
-
-class RecipeIngredientCreate(RecipeIngredientBase):
-    pass
 
 
 class RecipeIngredientUpdate(BaseModel):
     quantity: Decimal = Field(..., gt=0, max_digits=10, decimal_places=3)
 
 
-class RecipeIngredientRead(RecipeIngredientBase):
+class RecipeIngredientRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    products_id: int
+    quantity: Decimal
     product: ReferenceRead
 
 
@@ -51,11 +49,7 @@ class RecipeShort(BaseModel):
 
 class RecipeRead(RecipeBase):
     model_config = ConfigDict(from_attributes=True)
-
+    
     id: int
     cooking_method: ReferenceRead
     ingredients: list[RecipeIngredientRead] = []
-
-
-class RecipeWithIngredients(RecipeRead):
-    pass
