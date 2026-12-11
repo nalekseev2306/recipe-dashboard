@@ -57,7 +57,7 @@ class Dish(Base):
     dish_type: Mapped[DishType] = relationship(back_populates="dishes")
     country: Mapped[Country] = relationship(back_populates="dishes")
     season: Mapped[Season] = relationship(back_populates="dishes")
-    recipes: Mapped[list["Recipe"]] = relationship(back_populates="dish")
+    recipes: Mapped[list["Recipe"]] = relationship(back_populates="dish", cascade="all, delete-orphan")
 
 
 class CookingMethod(Base):
@@ -75,12 +75,12 @@ class Recipe(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(45))
     instructions: Mapped[str | None] = mapped_column(Text, nullable=True)
-    dishes_id: Mapped[int] = mapped_column(ForeignKey("dishes.id"))
+    dishes_id: Mapped[int] = mapped_column(ForeignKey("dishes.id", ondelete="CASCADE"))
     cooking_methods_id: Mapped[int] = mapped_column(ForeignKey("cooking_methods.id"))
 
     dish: Mapped[Dish] = relationship(back_populates="recipes")
     cooking_method: Mapped["CookingMethod"] = relationship(back_populates="recipes")
-    ingredients: Mapped[list["RecipeIngredient"]] = relationship(back_populates="recipe")
+    ingredients: Mapped[list["RecipeIngredient"]] = relationship(back_populates="recipe", cascade="all, delete-orphan")
 
 
 class ProductGroup(Base):
@@ -119,8 +119,8 @@ class Product(Base):
 class RecipeIngredient(Base):
     __tablename__ = "recipe_ingredients"
 
-    products_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True)
-    recipes_id: Mapped[int] = mapped_column(ForeignKey("recipes.id"), primary_key=True)
+    products_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), primary_key=True)
+    recipes_id: Mapped[int] = mapped_column(ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True)
     quantity: Mapped[Decimal] = mapped_column(Numeric(10, 3))
 
     product: Mapped["Product"] = relationship(back_populates="recipe_ingredients")
