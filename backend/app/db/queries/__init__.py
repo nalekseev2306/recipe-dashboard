@@ -1,3 +1,3 @@
-from app.db.queries import base, references, users
+from app.db.queries import base, dishes, products, recipes, references, users
 
-__all__ = ["base", "references", "users"]
+__all__ = ["base", "dishes", "products", "recipes", "references", "users"]
