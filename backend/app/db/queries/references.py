@@ -25,3 +25,11 @@ def update_ref(db: Session, obj: Base, name: str) -> Base:
 
 def delete_ref(db: Session, obj: Base) -> None:
     base.delete(db, obj)
+
+
+def list_paginated(
+    db: Session, model: ModelT, skip: int, limit: int, options: tuple = ()
+) -> tuple[list[Base], int]:
+    total = base.count(db, model)
+    items = base.list_paginated(db, model, skip, limit, options=options)
+    return items, total

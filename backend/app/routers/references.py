@@ -1,14 +1,16 @@
 from enum import Enum
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.db.database import get_db
 from app.db.queries import base, references as ref_queries
+from app.dependencies import require_admin, get_current_user
 from app.models import (
-    Continent, CookingMethod, Country, DishType, ProductGroup, Season, Unit,
+    Continent, CookingMethod, Country, DishType, ProductGroup, Season, Unit, User
 )
+from app.schemas.pagination import Page
 from app.schemas.reference import (
     CountryCreate, CountryRead, CountryUpdate,
     ReferenceCreate, ReferenceRead,
@@ -48,21 +50,31 @@ def _commit(db: Session, detail: str = "Нарушение ограничени�
 
 # TODO: Логику проверок вынести на отдельный уровень
 
+
 @router.get(
     "/{name}",
-    response_model=list[ReferenceRead],
+    response_model=Page[ReferenceRead],
     summary="Список записей справочника",
 )
-def list_references(name: ReferenceName, db: Session = Depends(get_db)):
-    return base.list_all(db, REFERENCE_MODELS[name])
+def list_references(
+    name: ReferenceName,
+    skip: int = Query(0, ge=0, description="Пропустить записей"),
+    limit: int = Query(20, ge=1, le=100, description="Размер страницы"),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    items, total = ref_queries.list_paginated(
+        db, REFERENCE_MODELS[name], skip, limit
+    )
+    return Page[ReferenceRead](items=items, total=total, skip=skip, limit=limit)
 
 
 @router.post(
     "/{name}",
     response_model=ReferenceRead,
     status_code=status.HTTP_201_CREATED,
-    summary="Создать запись справочника",
-    # TODO: dependencies=[Depends(require_admin)] после реализации аутентификации
+    summary="Создать запись справочника (администратор)",
+    dependencies=[Depends(require_admin)],
 )
 def create_reference(
     name: ReferenceName, payload: ReferenceCreate, db: Session = Depends(get_db)
@@ -80,7 +92,8 @@ def create_reference(
 @router.put(
     "/{name}/{item_id}",
     response_model=ReferenceRead,
-    summary="Изменить запись справочника",
+    summary="Изменить запись справочника (администратор)",
+    dependencies=[Depends(require_admin)],
 )
 def update_reference(
     name: ReferenceName,
@@ -104,7 +117,8 @@ def update_reference(
 @router.delete(
     "/{name}/{item_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Удалить запись справочника",
+    summary="Удалить запись справочника (администратор)",
+    dependencies=[Depends(require_admin)],
 )
 def delete_reference(
     name: ReferenceName, item_id: int, db: Session = Depends(get_db)
@@ -118,16 +132,29 @@ def delete_reference(
     return None
 
 
-@countries_router.get("", response_model=list[CountryRead], summary="Список стран")
-def list_countries(db: Session = Depends(get_db)):
-    return base.list_all(db, Country)
+@countries_router.get(
+    "",
+    response_model=Page[CountryRead],
+    summary="Список стран",
+)
+def list_countries(
+    skip: int = Query(0, ge=0, description="Пропустить записей"),
+    limit: int = Query(20, ge=1, le=100, description="Размер страницы"),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    items, total = ref_queries.list_paginated(
+        db, Country, skip, limit, options=(selectinload(Country.continent),)
+    )
+    return Page[CountryRead](items=items, total=total, skip=skip, limit=limit)
 
 
 @countries_router.post(
     "",
     response_model=CountryRead,
     status_code=status.HTTP_201_CREATED,
-    summary="Создать страну",
+    summary="Создать страну (администратор)",
+    dependencies=[Depends(require_admin)],
 )
 def create_country(payload: CountryCreate, db: Session = Depends(get_db)):
     if ref_queries.get_by_name(db, Country, payload.name):
@@ -144,7 +171,8 @@ def create_country(payload: CountryCreate, db: Session = Depends(get_db)):
 @countries_router.put(
     "/{item_id}",
     response_model=CountryRead,
-    summary="Изменить страну",
+    summary="Изменить страну (администратор)",
+    dependencies=[Depends(require_admin)],
 )
 def update_country(
     item_id: int, payload: CountryUpdate, db: Session = Depends(get_db)
@@ -167,7 +195,8 @@ def update_country(
 @countries_router.delete(
     "/{item_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Удалить страну",
+    summary="Удалить страну (администратор)",
+    dependencies=[Depends(require_admin)],
 )
 def delete_country(item_id: int, db: Session = Depends(get_db)):
     obj = base.get_by_id(db, Country, item_id)
