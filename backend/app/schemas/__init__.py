@@ -1,4 +1,4 @@
-# from app.schemas.auth import ...
+from app.schemas.auth import UserRegister, UserRead, Token
 from app.schemas.dish import DishCreate, DishRead, DishUpdate, DishWithRecipes
 from app.schemas.product import (
     ProductCreate, ProductReadAdmin, ProductReadUser, ProductUpdate,
@@ -14,6 +14,7 @@ from app.schemas.reference import (
 )
 
 __all__ = [
+    "UserRegister", "UserRead", "Token",
     "DishCreate", "DishRead", "DishUpdate", "DishWithRecipes",
     "ProductCreate", "ProductReadAdmin", "ProductReadUser", "ProductUpdate",
     "RecipeCreate", "RecipeIngredientCreate", "RecipeIngredientRead",

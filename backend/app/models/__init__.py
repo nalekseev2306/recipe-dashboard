@@ -3,9 +3,11 @@ from app.models.domain import (
     CookingMethod, Recipe, ProductGroup, Unit, Product,
     RecipeIngredient,
 )
+from app.models.user import User
 
 __all__ = [
     "Continent", "Country", "DishType", "Season", "Dish",
     "CookingMethod", "Recipe", "ProductGroup", "Unit", "Product",
     "RecipeIngredient",
+    "User",
 ]
