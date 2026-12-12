@@ -11,6 +11,10 @@ from app.schemas.reference import (
     ReferenceCreate, ReferenceRead, ReferenceUpdate,
     CountryCreate,CountryRead, CountryUpdate,
 )
+from app.schemas.reports import (
+    RecipeCaloriesReport, CountryDishesReport, RecipeCaloriesItem,
+    DishSearchItem, RecipeProductsItem,
+)
 
 __all__ = [
     "UserRegister", "UserRead", "Token",
@@ -20,4 +24,6 @@ __all__ = [
     "RecipeIngredientUpdate", "RecipeRead", "RecipeShort", "RecipeUpdate",
     "ReferenceCreate", "ReferenceRead", "ReferenceUpdate", "CountryCreate",
     "CountryRead", "CountryUpdate",
+    "RecipeCaloriesReport", "CountryDishesReport", "RecipeCaloriesItem",
+    "DishSearchItem", "RecipeProductsItem",
 ]
