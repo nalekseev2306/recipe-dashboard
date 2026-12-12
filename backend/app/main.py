@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.core.auth import hash_password
 from app.db.database import SessionLocal
 from app.db.queries import users as user_queries
-from app.routers import auth, references, products, dishes, recipes
+from app.routers import auth, references, products, dishes, recipes, reports
 
 
 @asynccontextmanager
@@ -43,3 +43,4 @@ app.include_router(references.countries_router)
 app.include_router(products.router)
 app.include_router(dishes.router)
 app.include_router(recipes.router)
+app.include_router(reports.router)
