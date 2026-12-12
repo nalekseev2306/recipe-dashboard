@@ -55,8 +55,8 @@ def get_dish(
     "",
     response_model=DishRead,
     status_code=status.HTTP_201_CREATED,
-    summary="Создать блюдо (администратор)",
-    dependencies=[Depends(require_admin)],
+    summary="Создать блюдо",
+    dependencies=[Depends(get_current_user)],
 )
 def create_dish(payload: DishCreate, db: Session = Depends(get_db)):
     data = payload.model_dump()
@@ -69,8 +69,8 @@ def create_dish(payload: DishCreate, db: Session = Depends(get_db)):
 @router.put(
     "/{dish_id}",
     response_model=DishRead,
-    summary="Изменить блюдо (администратор)",
-    dependencies=[Depends(require_admin)],
+    summary="Изменить блюдо",
+    dependencies=[Depends(get_current_user)],
 )
 def update_dish(dish_id: int, payload: DishUpdate, db: Session = Depends(get_db)):
     dish = q.get_by_id(db, dish_id)

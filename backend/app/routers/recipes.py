@@ -56,8 +56,8 @@ def get_recipe(
     "",
     response_model=RecipeRead,
     status_code=status.HTTP_201_CREATED,
-    summary="Создать рецепт с ингредиентами (администратор)",
-    dependencies=[Depends(require_admin)],
+    summary="Создать рецепт с ингредиентами",
+    dependencies=[Depends(get_current_user)],
 )
 def create_recipe(payload: RecipeCreate, db: Session = Depends(get_db)):
     _check_refs(db, payload.model_dump())
@@ -83,8 +83,8 @@ def create_recipe(payload: RecipeCreate, db: Session = Depends(get_db)):
 @router.put(
     "/{recipe_id}",
     response_model=RecipeRead,
-    summary="Изменить рецепт (администратор)",
-    dependencies=[Depends(require_admin)],
+    summary="Изменить рецепт",
+    dependencies=[Depends(get_current_user)],
 )
 def update_recipe(
     recipe_id: int, payload: RecipeUpdate, db: Session = Depends(get_db)
@@ -133,8 +133,8 @@ def list_ingredients(
     "/{recipe_id}/ingredients",
     response_model=RecipeIngredientRead,
     status_code=status.HTTP_201_CREATED,
-    summary="Добавить ингредиент (администратор)",
-    dependencies=[Depends(require_admin)],
+    summary="Добавить ингредиент",
+    dependencies=[Depends(get_current_user)],
 )
 def add_ingredient(
     recipe_id: int, payload: RecipeIngredientCreate, db: Session = Depends(get_db)
@@ -160,8 +160,8 @@ def add_ingredient(
 @router.put(
     "/{recipe_id}/ingredients/{product_id}",
     response_model=RecipeIngredientRead,
-    summary="Изменить количество ингредиента (администратор)",
-    dependencies=[Depends(require_admin)],
+    summary="Изменить количество ингредиента",
+    dependencies=[Depends(get_current_user)],
 )
 def update_ingredient(
     recipe_id: int,
