@@ -82,10 +82,10 @@ export default function DashboardPage() {
   const columns = getVisibleColumns(activeTable, user.is_admin);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex font-sans">
-
+    <div className="h-screen w-full overflow-hidden bg-slate-50 flex font-sans">
+      
       {/* ЛЕВАЯ ПАНЕЛЬ */}
-      <aside className="w-64 bg-slate-900 text-white flex flex-col fixed inset-y-0">
+      <aside className="w-64 bg-slate-900 text-white flex flex-col fixed inset-y-0 z-20">
         <div className="p-6 border-b border-slate-800">
           <h2 className="text-xl font-bold text-blue-400 flex items-center gap-2">
             <Database size={20} /> Рецепты
@@ -115,9 +115,9 @@ export default function DashboardPage() {
       </aside>
 
       {/* ОСНОВНАЯ ОБЛАСТЬ */}
-      <main className="flex-1 ml-64 p-8">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <main className="flex-1 ml-64 p-6 flex flex-col h-full overflow-hidden">
+        <div className="max-w-7xl mx-auto w-full flex flex-col h-full gap-4">
+          <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-200 shrink-0">
             <div className="flex items-center gap-4">
               <label className="text-sm font-medium text-slate-700">
                 Таблица:
@@ -148,17 +148,16 @@ export default function DashboardPage() {
             </button>
           </div>
 
-          {/* ТАБЛИЦА */}
-          <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div className="bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col flex-1 min-h-0 overflow-hidden">
             {error && (
-              <div className="p-4 bg-red-50 text-red-600 border-b border-red-100 text-sm">
+              <div className="p-4 bg-red-50 text-red-600 border-b border-red-100 text-sm shrink-0">
                 {error}
               </div>
             )}
 
-            <div className="overflow-x-auto">
+            <div className="overflow-auto flex-1 relative">
               <table className="w-full text-left text-sm text-slate-600">
-                <thead className="bg-slate-50 text-slate-700 font-medium border-b border-slate-200">
+                <thead className="bg-white text-slate-700 font-medium sticky top-0 z-10 shadow-[0_1px_0_0_rgba(226,232,240,1)]">
                   <tr>
                     {columns.map((col) => (
                       <th key={col.key} className="px-6 py-4 whitespace-nowrap">
@@ -190,14 +189,14 @@ export default function DashboardPage() {
                     data.map((row, idx) => (
                       <tr
                         key={row.id || idx}
-                        className="hover:bg-slate-50/50 transition-colors"
+                        className={`hover:bg-slate-100 transition-colors ${idx % 2 === 0 ? 'bg-slate-100/50' : 'bg-white'}`}
                       >
                         {columns.map((col) => {
                           const val = getNestedValue(row, col.key);
                           return (
                             <td
                               key={col.key}
-                              className={`px-6 py-4 whitespace-nowrap ${col.maxWidth ? `${col.maxWidth} truncate` : ""}`}
+                              className={`px-6 py-3.5 whitespace-nowrap ${col.maxWidth ? `${col.maxWidth} truncate` : ""}`}
                               title={val as string}
                             >
                               {typeof val === 'boolean' ? (val ? 'Да' : 'Нет') : (val ?? '—')}
@@ -212,15 +211,17 @@ export default function DashboardPage() {
             </div>
 
             {!isLoading && data.length > 0 && (
-              <Pagination
-                total={total}
-                skip={skip}
-                limit={limit}
-                onChange={(newSkip, newLimit) => {
-                  setSkip(newSkip);
-                  setLimit(newLimit);
-                }}
-              />
+              <div className="shrink-0 border-b border-slate-200">
+                <Pagination
+                  total={total}
+                  skip={skip}
+                  limit={limit}
+                  onChange={(newSkip, newLimit) => {
+                    setSkip(newSkip);
+                    setLimit(newLimit);
+                  }}
+                />
+              </div>
             )}
           </div>
         </div>
