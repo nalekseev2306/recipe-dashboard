@@ -9,7 +9,7 @@ from app.models import CookingMethod, Dish, Product, Recipe, RecipeIngredient, U
 from app.schemas.pagination import Page
 from app.schemas.recipe import (
     RecipeCreate, RecipeIngredientCreate, RecipeIngredientRead,
-    RecipeIngredientUpdate, RecipeRead, RecipeShort, RecipeUpdate,
+    RecipeIngredientUpdate, RecipeRead, RecipeUpdate,
 )
 from app.services import recipes as service
 
@@ -25,7 +25,7 @@ def _check_refs(db: Session, data: dict) -> None:
 # =============================================================================
 
 
-@router.get("", response_model=Page[RecipeShort], summary="Список рецептов")
+@router.get("", response_model=Page[RecipeRead], summary="Список рецептов")
 def list_recipes(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
@@ -33,13 +33,13 @@ def list_recipes(
     _: User = Depends(get_current_user),
 ):
     items, total = q.list_paginated(db, skip, limit)
-    return Page[RecipeShort](items=items, total=total, skip=skip, limit=limit)
+    return Page[RecipeRead](items=items, total=total, skip=skip, limit=limit)
 
 
 @router.get(
     "/{recipe_id}",
     response_model=RecipeRead,
-    summary="Рецепт с ингредиентами",
+    summary="Рецепт по идентификатору",
 )
 def get_recipe(
     recipe_id: int,

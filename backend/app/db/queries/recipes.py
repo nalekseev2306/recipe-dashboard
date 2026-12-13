@@ -7,6 +7,7 @@ from app.models import Recipe, RecipeIngredient
 
 def _opts():
     return (
+        selectinload(Recipe.dish),
         selectinload(Recipe.cooking_method),
         selectinload(Recipe.ingredients).selectinload(RecipeIngredient.product),
     )
@@ -18,7 +19,7 @@ def get_by_id(db: Session, recipe_id: int) -> Recipe | None:
 
 def list_paginated(db: Session, skip: int, limit: int) -> tuple[list[Recipe], int]:
     total = base.count(db, Recipe)
-    items = base.list_paginated(db, Recipe, skip, limit)
+    items = base.list_paginated(db, Recipe, skip, limit, options=_opts())
     return items, total
 
 
