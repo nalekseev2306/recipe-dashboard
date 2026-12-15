@@ -1,16 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  LogOut,
-  Database,
-  RefreshCw,
-  Plus,
-  BarChart3,
-  Flame,
-  Globe,
-  Search,
-  Package,
-} from "lucide-react";
+import { LogOut, Plus, Search } from "lucide-react";
 import { authApi } from "../api/auth";
 import { api } from "../api/client";
 import { Pagination } from "../components/ui/Pagination";
@@ -25,14 +15,6 @@ import {
 import { REPORT_CONFIGS, type ReportConfig } from "../utils/reportConfig";
 
 const SINGLE_GET_TABLES = new Set(["products", "dishes", "recipes"]);
-
-const REPORT_ICONS: Record<string, typeof BarChart3> = {
-  "recipe-total-calories": Flame,
-  "country-dishes": Globe,
-  "recipes-by-calories": BarChart3,
-  "dish-search": Search,
-  "recipe-products": Package,
-};
 
 const SEARCH_COLUMNS = [
   { key: "recipe_id", label: "ID рецепта" },
@@ -352,7 +334,7 @@ export default function DashboardPage() {
 
   if (!user)
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-canvas text-muted">
         Загрузка профиля...
       </div>
     );
@@ -420,38 +402,37 @@ export default function DashboardPage() {
       : `table-${activeTable}-${skip}-${limit}`;
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-slate-50 flex font-sans">
-      <aside className="w-64 bg-slate-900 text-white flex flex-col fixed inset-y-0 z-20">
-        <div className="p-6 border-b border-slate-800">
-          <h2 className="text-xl font-bold text-blue-400 flex items-center gap-2">
-            <Database size={20} /> Рецепты
+    <div className="h-screen w-full overflow-hidden bg-canvas flex font-sans text-ink">
+      <aside className="w-64 bg-ink text-white flex flex-col fixed inset-y-0 z-20">
+        <div className="p-6 border-b border-white/10">
+          <h2 className="text-xl font-bold text-accent-light flex items-center gap-2">
+            БД Рецепты
           </h2>
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-6 overflow-y-auto">
           <div className="space-y-1">
-            <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <p className="px-4 text-xs font-semibold text-accent-light/60 uppercase tracking-wider">
               Поиск
             </p>
             <button
               onClick={handleSearchButtonClick}
               className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-colors text-left ${
                 isSearchView
-                  ? "bg-blue-600 text-white font-medium"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  ? "bg-accent text-white font-medium"
+                  : "text-accent-light/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Search size={16} className="shrink-0" />
-              <span className="truncate">Поиск рецептов по продукту</span>
+              <span className="truncate">Рецепты по продукту</span>
             </button>
           </div>
 
           <div className="space-y-1">
-            <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <p className="px-4 text-xs font-semibold text-accent-light/60 uppercase tracking-wider">
               Отчёты
             </p>
             {REPORT_CONFIGS.map((report) => {
-              const Icon = REPORT_ICONS[report.id] || BarChart3;
               const isActive = activeReport?.config.id === report.id;
               return (
                 <button
@@ -459,11 +440,10 @@ export default function DashboardPage() {
                   onClick={() => handleReportButtonClick(report)}
                   className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-colors text-left ${
                     isActive
-                      ? "bg-blue-600 text-white font-medium"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                      ? "bg-accent text-white font-medium"
+                      : "text-accent-light/80 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <Icon size={16} className="shrink-0" />
                   <span className="truncate">{report.label}</span>
                 </button>
               );
@@ -471,18 +451,18 @@ export default function DashboardPage() {
           </div>
         </nav>
 
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-white/10">
           <div className="flex items-center gap-3 mb-4 px-2">
             <div className="overflow-hidden">
-              <p className="text-sm font-medium truncate">{user.email}</p>
-              <p className="text-xs text-slate-400">
+              <p className="text-sm font-medium truncate text-white">{user.email}</p>
+              <p className="text-xs text-accent-light/70">
                 {user.is_admin ? "Администратор" : "Пользователь"}
               </p>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-accent-light/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
           >
             <LogOut size={16} /> Выйти
           </button>
@@ -491,9 +471,9 @@ export default function DashboardPage() {
 
       <main className="flex-1 ml-64 p-6 flex flex-col h-full overflow-hidden">
         <div className="max-w-7xl mx-auto w-full flex flex-col h-full gap-4">
-          <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-200 shrink-0">
+          <div className="flex items-center justify-between bg-surface p-4 rounded-xl shadow-sm border border-line shrink-0">
             <div className="flex items-center gap-4">
-              <label className="text-sm font-medium text-slate-700">
+              <label className="text-sm font-medium text-muted">
                 {isSearchView ? "Поиск:" : isReportView ? "Отчёт:" : "Таблица:"}
               </label>
 
@@ -507,25 +487,25 @@ export default function DashboardPage() {
                       if (e.key === "Enter") handleSearchSubmit();
                     }}
                     placeholder="Введите название продукта..."
-                    className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none w-64"
+                    className="border border-line bg-surface text-ink rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none w-64"
                   />
                   <button
                     onClick={handleSearchSubmit}
                     disabled={isSearchLoading}
-                    className="px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
+                    className="px-3 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors disabled:opacity-50"
                   >
                     Найти
                   </button>
                   <button
                     onClick={handleCloseSearch}
-                    className="text-sm text-blue-600 hover:underline"
+                    className="text-sm text-accent hover:underline"
                   >
                     Вернуться к таблицам
                   </button>
                 </div>
               ) : isReportView ? (
                 <div className="flex items-center gap-3">
-                  <span className="border border-slate-200 bg-slate-50 rounded-lg px-4 py-2 text-sm font-medium">
+                  <span className="border border-line bg-canvas text-ink rounded-lg px-4 py-2 text-sm font-medium">
                     {activeReport.config.label}
                   </span>
                   <button
@@ -535,7 +515,7 @@ export default function DashboardPage() {
                       setReportData([]);
                       setReportTotal(0);
                     }}
-                    className="text-sm text-blue-600 hover:underline"
+                    className="text-sm text-accent hover:underline"
                   >
                     Вернуться к таблицам
                   </button>
@@ -544,7 +524,7 @@ export default function DashboardPage() {
                 <select
                   value={activeTable}
                   onChange={handleTableChange}
-                  className="border border-slate-300 rounded-lg px-4 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none min-w-[200px]"
+                  className="border border-line bg-surface text-ink rounded-lg px-4 py-2 text-sm font-medium focus:ring-2 focus:ring-accent focus:border-accent outline-none min-w-[200px]"
                 >
                   {Object.entries(TABLE_CONFIGS).map(([key, config]) => (
                     <option key={key} value={key}>
@@ -559,50 +539,24 @@ export default function DashboardPage() {
               {!isCustomView && canEdit && (
                 <button
                   onClick={() => setFormModal({ isOpen: true, mode: "create" })}
-                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors"
                 >
                   <Plus size={16} /> Создать запись
                 </button>
               )}
-
-              <button
-                onClick={() => {
-                  if (isSearchView) {
-                    if (appliedSearchQuery.trim()) {
-                      executeSearch(
-                        appliedSearchQuery,
-                        searchSkip,
-                        searchLimit,
-                      );
-                    }
-                  } else if (isReportView) {
-                    fetchReport();
-                  } else {
-                    fetchData();
-                  }
-                }}
-                disabled={currentLoading}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 disabled:opacity-50"
-              >
-                <RefreshCw
-                  size={16}
-                  className={currentLoading ? "animate-spin" : ""}
-                />{" "}
-                Обновить
-              </button>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div className="bg-surface border border-line rounded-xl shadow-sm flex flex-col flex-1 min-h-0 overflow-hidden">
             {currentError && (
-              <div className="p-4 bg-red-50 text-red-600 border-b border-red-100 text-sm shrink-0">
+              <div className="p-4 bg-danger-soft text-danger border-b border-danger/20 text-sm shrink-0">
                 {currentError}
               </div>
             )}
 
             <div className="overflow-auto flex-1 relative">
-              <table className="w-full text-left text-sm text-slate-600">
-                <thead className="bg-white text-slate-700 font-medium sticky top-0 z-10 shadow-[0_1px_0_0_rgba(226,232,240,1)]">
+              <table className="w-full text-left text-sm text-ink">
+                <thead className="bg-canvas text-muted font-medium sticky top-0 z-10 shadow-[0_1px_0_0_#D4D1C7]">
                   <tr>
                     {currentColumns.map((col) => (
                       <th key={col.key} className="px-6 py-4 whitespace-nowrap">
@@ -611,12 +565,12 @@ export default function DashboardPage() {
                     ))}
                   </tr>
                 </thead>
-                <tbody key={tbodyKey} className="divide-y divide-slate-100">
+                <tbody key={tbodyKey} className="divide-y divide-line">
                   {currentLoading ? (
                     <tr>
                       <td
                         colSpan={currentColumns.length || 1}
-                        className="px-6 py-10 text-center text-slate-400"
+                        className="px-6 py-10 text-center text-muted"
                       >
                         {isSearchView
                           ? "Выполнение поиска..."
@@ -629,7 +583,7 @@ export default function DashboardPage() {
                     <tr>
                       <td
                         colSpan={currentColumns.length || 1}
-                        className="px-6 py-10 text-center text-slate-400"
+                        className="px-6 py-10 text-center text-muted"
                       >
                         {isSearchView && !appliedSearchQuery
                           ? "Введите запрос и нажмите «Найти»"
@@ -647,8 +601,8 @@ export default function DashboardPage() {
                         onClick={() => handleRowClick(row)}
                         className={`transition-colors ${
                           !isCustomView ? "cursor-pointer" : ""
-                        } hover:bg-slate-100 ${
-                          idx % 2 === 0 ? "bg-slate-100/50" : "bg-white"
+                        } hover:bg-canvas ${
+                          idx % 2 === 0 ? "bg-surface" : "bg-canvas/40"
                         }`}
                       >
                         {currentColumns.map((col) => {
@@ -679,7 +633,7 @@ export default function DashboardPage() {
             </div>
 
             {currentPaginated && !currentLoading && currentRows.length > 0 && (
-              <div className="shrink-0 border-t border-slate-200">
+              <div className="shrink-0 border-t border-line">
                 <Pagination
                   total={currentTotal}
                   skip={currentSkip}

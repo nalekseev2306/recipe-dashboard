@@ -93,7 +93,7 @@ export function ReportParamsModal({
         <select
           value={values[field.name] ?? ""}
           onChange={(e) => handleChange(field.name, e.target.value)}
-          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+          className="w-full border border-line bg-surface text-ink rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
         >
           <option value="">
             {field.required ? "Выберите значение" : "Не выбрано (все)"}
@@ -115,7 +115,7 @@ export function ReportParamsModal({
         placeholder={field.placeholder}
         value={values[field.name] ?? ""}
         onChange={(e) => handleChange(field.name, e.target.value)}
-        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+        className="w-full border border-line bg-surface text-ink rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
       />
     );
   };
@@ -129,25 +129,25 @@ export function ReportParamsModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
+          <div className="p-3 bg-danger-soft border border-danger/20 text-danger text-sm rounded-lg">
             {error}
           </div>
         )}
 
         {isLoadingOptions ? (
-          <div className="py-6 text-center text-slate-400">
+          <div className="py-6 text-center text-muted">
             Загрузка параметров...
           </div>
         ) : (
           <div className="space-y-4">
             {report.fields.map((field) => (
               <div key={field.name}>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
+                <label className="block text-sm font-medium text-ink mb-1">
                   {field.label}
                   {field.required ? (
-                    <span className="text-red-500 ml-0.5">*</span>
+                    <span className="text-danger ml-0.5">*</span>
                   ) : (
-                    <span className="text-slate-400 ml-1 text-xs font-normal">
+                    <span className="text-muted ml-1 text-xs font-normal">
                       (необязательно)
                     </span>
                   )}
@@ -158,18 +158,18 @@ export function ReportParamsModal({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-ink bg-surface border border-line rounded-lg hover:bg-canvas transition-colors"
           >
             Отмена
           </button>
           <button
             type="submit"
             disabled={isLoadingOptions}
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors disabled:opacity-50"
           >
             Сформировать
           </button>

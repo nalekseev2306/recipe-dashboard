@@ -37,23 +37,23 @@ export function Pagination({ total, skip, limit, onChange }: PaginationProps) {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-3 bg-white border-t border-slate-200 gap-4 sm:px-6">
-      
-      <div className="text-sm text-slate-700 w-full sm:w-auto text-center sm:text-left">
-        Показано <span className="font-medium">{total === 0 ? 0 : skip + 1}</span>–
-        <span className="font-medium">{Math.min(skip + limit, total)}</span> из{' '}
-        <span className="font-medium">{total}</span> записей
+    <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-3 bg-surface border-t border-line gap-4 sm:px-6">
+
+      <div className="text-sm text-muted w-full sm:w-auto text-center sm:text-left">
+        Показано <span className="font-medium text-ink">{total === 0 ? 0 : skip + 1}</span>–
+        <span className="font-medium text-ink">{Math.min(skip + limit, total)}</span> из{' '}
+        <span className="font-medium text-ink">{total}</span> записей
       </div>
-      
+
       <div className="flex flex-wrap items-center justify-center gap-4">
-        
+
         {/* Выбор количества строк */}
         <div className="flex items-center gap-2">
-          <span className="text-sm text-slate-700 hidden sm:inline">Строк на странице:</span>
+          <span className="text-sm text-muted hidden sm:inline">Строк на странице:</span>
           <select
             value={limit}
             onChange={(e) => onChange(0, Number(e.target.value))}
-            className="border border-slate-300 rounded-md py-1.5 px-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            className="border border-line bg-surface text-ink rounded-md py-1.5 px-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
           >
             <option value={10}>10</option>
             <option value={20}>20</option>
@@ -67,16 +67,16 @@ export function Pagination({ total, skip, limit, onChange }: PaginationProps) {
           <button
             onClick={() => goToPage(1)}
             disabled={currentPage === 1}
-            className="p-1.5 border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed hidden sm:block"
+            className="p-1.5 border border-line text-ink rounded-md hover:bg-canvas disabled:opacity-50 disabled:cursor-not-allowed hidden sm:block"
             title="В начало"
           >
             <ChevronsLeft size={18} />
           </button>
-          
+
           <button
             onClick={() => goToPage(currentPage - 1)}
             disabled={currentPage === 1}
-            className="p-1.5 border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="p-1.5 border border-line text-ink rounded-md hover:bg-canvas disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronLeft size={18} />
           </button>
@@ -89,15 +89,15 @@ export function Pagination({ total, skip, limit, onChange }: PaginationProps) {
               onChange={handleInputChange}
               onBlur={handleInputSubmit}
               onKeyDown={(e) => e.key === 'Enter' && handleInputSubmit()}
-              className="w-12 text-center border border-slate-300 rounded-md py-1.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-12 text-center border border-line bg-surface text-ink rounded-md py-1.5 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
             />
-            <span className="text-sm text-slate-500">из {totalPages}</span>
+            <span className="text-sm text-muted">из {totalPages}</span>
           </div>
 
           <button
             onClick={() => goToPage(currentPage + 1)}
             disabled={currentPage >= totalPages}
-            className="p-1.5 border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="p-1.5 border border-line text-ink rounded-md hover:bg-canvas disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronRight size={18} />
           </button>
@@ -105,7 +105,7 @@ export function Pagination({ total, skip, limit, onChange }: PaginationProps) {
           <button
             onClick={() => goToPage(totalPages)}
             disabled={currentPage >= totalPages}
-            className="p-1.5 border border-slate-300 rounded-md hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed hidden sm:block"
+            className="p-1.5 border border-line text-ink rounded-md hover:bg-canvas disabled:opacity-50 disabled:cursor-not-allowed hidden sm:block"
             title="В конец"
           >
             <ChevronsRight size={18} />

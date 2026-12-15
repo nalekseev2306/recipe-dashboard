@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+@theme {
+  /* Основные поверхности */
+  --color-canvas: #F5F3EE;
+  --color-surface: #FFFFFF;
+
+  /* Акцент */
+  --color-accent: #5C7A5B;
+  --color-accent-hover: #4B664A;
+  --color-accent-soft: #E8EFE7;
+  --color-accent-light: #A3B8A1;
+
+  /* Текст */
+  --color-ink: #2C3029;
+  --color-ink-hover: #3B4137;
+  --color-muted: #6B7065;
+
+  /* Границы */
+  --color-line: #D4D1C7;
+
+  /* Статусы */
+  --color-success: #6B9080;
+  --color-success-soft: #EDF3F1;
+  --color-warning: #D4A574;
+  --color-warning-soft: #FAF3EB;
+  --color-danger: #C44536;
+  --color-danger-hover: #A6372A;
+  --color-danger-soft: #F9ECEA;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}

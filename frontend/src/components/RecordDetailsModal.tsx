@@ -59,7 +59,7 @@ export function RecordDetailsModal({
 
   const renderValue = (key: string, value: any) => {
     if (value === null || value === undefined || value === '') {
-      return <span className="text-slate-400">—</span>;
+      return <span className="text-muted/70">—</span>;
     }
     if (typeof value === 'boolean') {
       return value ? 'Да' : 'Нет';
@@ -67,21 +67,21 @@ export function RecordDetailsModal({
     if (Array.isArray(value)) {
       if (key === 'ingredients' && value.length > 0) {
         return (
-          <div className="mt-1 border border-slate-200 rounded-lg overflow-hidden">
+          <div className="mt-1 border border-line rounded-lg overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-slate-600">
+              <thead className="bg-canvas text-muted">
                 <tr>
                   <th className="px-3 py-2 text-left font-medium">Продукт</th>
                   <th className="px-3 py-2 text-left font-medium">Количество</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {value.map((ing: any, index: number) => (
                   <tr key={`${ing.products_id}-${index}`}>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2 text-ink">
                       {ing.product?.name ?? `Продукт №${ing.products_id}`}
                     </td>
-                    <td className="px-3 py-2">{ing.quantity}</td>
+                    <td className="px-3 py-2 text-ink">{ing.quantity}</td>
                   </tr>
                 ))}
               </tbody>
@@ -92,19 +92,19 @@ export function RecordDetailsModal({
 
       if (key === 'recipes' && value.length > 0) {
         return (
-          <div className="mt-1 border border-slate-200 rounded-lg overflow-hidden">
+          <div className="mt-1 border border-line rounded-lg overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-slate-600">
+              <thead className="bg-canvas text-muted">
                 <tr>
                   <th className="px-3 py-2 text-left font-medium">ID</th>
                   <th className="px-3 py-2 text-left font-medium">Название</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {value.map((rec: any, index: number) => (
                   <tr key={rec.id ?? index}>
-                    <td className="px-3 py-2">{rec.id ?? '—'}</td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2 text-ink">{rec.id ?? '—'}</td>
+                    <td className="px-3 py-2 text-ink">
                       {rec.title ?? rec.name ?? '—'}
                     </td>
                   </tr>
@@ -116,7 +116,7 @@ export function RecordDetailsModal({
       }
 
       return value.length === 0 ? (
-        <span className="text-slate-400">Пусто</span>
+        <span className="text-muted/70">Пусто</span>
       ) : (
         value.map((item, idx) => (
           <div key={idx}>{renderValue(`${key}_${idx}`, item)}</div>
@@ -156,33 +156,33 @@ export function RecordDetailsModal({
     >
       <div className="space-y-4">
         {deleteError && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
+          <div className="p-3 bg-danger-soft border border-danger/20 text-danger text-sm rounded-lg">
             {deleteError}
           </div>
         )}
 
-        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+        <div className="divide-y divide-line border border-line rounded-lg overflow-hidden">
           {visibleEntries.map(([key, value]) => (
             <div
               key={key}
               className="grid grid-cols-3 gap-4 px-4 py-3 text-sm"
             >
-              <div className="font-medium text-slate-500">
+              <div className="font-medium text-muted">
                 {FIELD_LABELS[key] || key}
               </div>
-              <div className="col-span-2 text-slate-800 break-words">
+              <div className="col-span-2 text-ink break-words">
                 {renderValue(key, value)}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
           <button
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-ink bg-surface border border-line rounded-lg hover:bg-canvas transition-colors disabled:opacity-50"
           >
             Закрыть
           </button>
@@ -193,7 +193,7 @@ export function RecordDetailsModal({
                 type="button"
                 onClick={onEdit}
                 disabled={isDeleting}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors disabled:opacity-50"
               >
                 Редактировать
               </button>
@@ -201,7 +201,7 @@ export function RecordDetailsModal({
                 type="button"
                 onClick={handleDeleteClick}
                 disabled={isDeleting}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-white bg-danger hover:bg-danger-hover rounded-lg transition-colors disabled:opacity-50"
               >
                 {isDeleting ? 'Удаление...' : 'Удалить'}
               </button>

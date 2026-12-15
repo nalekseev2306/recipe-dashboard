@@ -255,7 +255,7 @@ export function RecordFormModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
+          <div className="p-3 bg-danger-soft border border-danger/20 text-danger text-sm rounded-lg">
             {error}
           </div>
         )}
@@ -265,13 +265,13 @@ export function RecordFormModal({
             return (
               <div key={field.name} className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium text-slate-700">
+                  <label className="text-sm font-medium text-ink">
                     {field.label}
                   </label>
                   <button
                     type="button"
                     onClick={addIngredientRow}
-                    className="flex items-center gap-1 text-xs text-blue-600 hover:underline"
+                    className="flex items-center gap-1 text-xs text-accent hover:underline"
                   >
                     <Plus size={14} /> Добавить ингредиент
                   </button>
@@ -284,7 +284,7 @@ export function RecordFormModal({
                         onChange={(e) =>
                           updateIngredient(idx, 'products_id', e.target.value)
                         }
-                        className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="flex-1 border border-line bg-surface text-ink rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
                       >
                         <option value="">Выберите продукт</option>
                         {productsOptions.map((p) => (
@@ -303,12 +303,12 @@ export function RecordFormModal({
                         onChange={(e) =>
                           updateIngredient(idx, 'quantity', e.target.value)
                         }
-                        className="w-28 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-28 border border-line bg-surface text-ink rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => removeIngredientRow(idx)}
-                        className="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                        className="p-2 text-muted hover:text-danger rounded-lg hover:bg-danger-soft transition-colors"
                         title="Удалить строку"
                       >
                         <Trash2 size={16} />
@@ -322,10 +322,10 @@ export function RecordFormModal({
 
           return (
             <div key={field.name}>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label className="block text-sm font-medium text-ink mb-1">
                 {field.label}
                 {field.required && (
-                  <span className="text-red-500 ml-0.5">*</span>
+                  <span className="text-danger ml-0.5">*</span>
                 )}
               </label>
 
@@ -335,14 +335,14 @@ export function RecordFormModal({
                   rows={4}
                   value={values[field.name] ?? ''}
                   onChange={(e) => handleChange(field.name, e.target.value)}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full border border-line bg-surface text-ink rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
                 />
               ) : field.type === 'select' ? (
                 <select
                   required={field.required}
                   value={values[field.name] ?? ''}
                   onChange={(e) => handleChange(field.name, e.target.value)}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full border border-line bg-surface text-ink rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
                 >
                   <option value="">Выберите значение</option>
                   {(optionsMap[field.optionsEndpoint || ''] || []).map(
@@ -360,26 +360,26 @@ export function RecordFormModal({
                   required={field.required}
                   value={values[field.name] ?? ''}
                   onChange={(e) => handleChange(field.name, e.target.value)}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full border border-line bg-surface text-ink rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-accent focus:border-accent outline-none"
                 />
               )}
             </div>
           );
         })}
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-ink bg-surface border border-line rounded-lg hover:bg-canvas transition-colors disabled:opacity-50"
           >
             Отмена
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors disabled:opacity-50"
           >
             {isSubmitting
               ? 'Сохранение...'
