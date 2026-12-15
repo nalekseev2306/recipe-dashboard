@@ -5,7 +5,7 @@ import { FIELD_LABELS } from '../utils/tableForms';
 interface RecordDetailsModalProps {
   record: any;
   tableLabel: string;
-  isAdmin: boolean;
+  canEdit: boolean;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => Promise<void>;
@@ -27,7 +27,7 @@ const FK_TO_RELATION: Record<string, string> = {
 export function RecordDetailsModal({
   record,
   tableLabel,
-  isAdmin,
+  canEdit,
   onClose,
   onEdit,
   onDelete,
@@ -187,7 +187,7 @@ export function RecordDetailsModal({
             Закрыть
           </button>
 
-          {isAdmin && (
+          {canEdit && (
             <>
               <button
                 type="button"

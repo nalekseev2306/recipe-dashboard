@@ -209,6 +209,7 @@ export default function DashboardPage() {
         setSelectedRecord(res.data);
       }
     } catch {
+      // оставляем данные строки
     }
   };
 
@@ -240,6 +241,9 @@ export default function DashboardPage() {
   const tableColumns = getVisibleColumns(activeTable, user.is_admin);
   const tableConfig = TABLE_CONFIGS[activeTable];
   const isReportView = !!activeReport;
+
+  const canEdit =
+    user.is_admin || activeTable === "dishes" || activeTable === "recipes";
 
   const currentColumns = isReportView
     ? activeReport.config.columns
@@ -344,7 +348,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              {!isReportView && user.is_admin && (
+              {!isReportView && canEdit && (
                 <button
                   onClick={() => setFormModal({ isOpen: true, mode: "create" })}
                   className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
@@ -483,7 +487,7 @@ export default function DashboardPage() {
         <RecordDetailsModal
           record={selectedRecord}
           tableLabel={tableConfig.label}
-          isAdmin={user.is_admin}
+          canEdit={canEdit}
           onClose={handleCloseDetails}
           onEdit={() => {
             setFormModal({ isOpen: true, mode: "edit" });
