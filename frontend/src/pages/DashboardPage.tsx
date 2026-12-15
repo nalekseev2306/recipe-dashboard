@@ -34,6 +34,15 @@ const REPORT_ICONS: Record<string, typeof BarChart3> = {
   "recipe-products": Package,
 };
 
+const SEARCH_COLUMNS = [
+  { key: "recipe_id", label: "ID рецепта" },
+  { key: "recipe_title", label: "Рецепт" },
+  { key: "dish_name", label: "Блюдо" },
+  { key: "cooking_method_name", label: "Способ приготовления" },
+  { key: "product_name", label: "Продукт" },
+  { key: "quantity", label: "Количество" },
+];
+
 interface ActiveReportState {
   config: ReportConfig;
   params: Record<string, string>;
@@ -62,6 +71,16 @@ export default function DashboardPage() {
   const [isReportLoading, setIsReportLoading] = useState(false);
   const [reportError, setReportError] = useState("");
 
+  const [isSearchView, setIsSearchView] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [appliedSearchQuery, setAppliedSearchQuery] = useState("");
+  const [searchData, setSearchData] = useState<any[]>([]);
+  const [searchTotal, setSearchTotal] = useState(0);
+  const [searchSkip, setSearchSkip] = useState(0);
+  const [searchLimit, setSearchLimit] = useState(20);
+  const [isSearchLoading, setIsSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -72,6 +91,9 @@ export default function DashboardPage() {
   }>({ isOpen: false, mode: "create" });
 
   const detailsRequestRef = useRef(0);
+  const tableRequestRef = useRef(0);
+  const searchRequestRef = useRef(0);
+  const reportRequestRef = useRef(0);
 
   useEffect(() => {
     authApi
@@ -86,11 +108,14 @@ export default function DashboardPage() {
   const fetchData = useCallback(async () => {
     if (!activeTable) return;
 
+    const reqId = ++tableRequestRef.current;
     setIsLoading(true);
     setError("");
     try {
       const endpoint = TABLE_CONFIGS[activeTable].endpoint;
       const response = await api.get(endpoint, { params: { skip, limit } });
+
+      if (tableRequestRef.current !== reqId) return;
 
       const items = response.data.items || response.data;
       const totalCount =
@@ -99,22 +124,27 @@ export default function DashboardPage() {
       setData(items);
       setTotal(totalCount);
     } catch {
-      setError("Не удалось загрузить данные таблицы.");
+      if (tableRequestRef.current === reqId) {
+        setError("Не удалось загрузить данные таблицы.");
+      }
     } finally {
-      setIsLoading(false);
+      if (tableRequestRef.current === reqId) {
+        setIsLoading(false);
+      }
     }
   }, [activeTable, skip, limit]);
 
   useEffect(() => {
-    if (!activeReport) {
+    if (!activeReport && !isSearchView) {
       fetchData();
     }
-  }, [fetchData, activeReport]);
+  }, [fetchData, activeReport, isSearchView]);
 
   const fetchReport = useCallback(async () => {
     if (!activeReport) return;
 
     const { config, params } = activeReport;
+    const reqId = ++reportRequestRef.current;
     setIsReportLoading(true);
     setReportError("");
 
@@ -138,6 +168,8 @@ export default function DashboardPage() {
 
       const res = await api.get(url, { params: queryParams });
 
+      if (reportRequestRef.current !== reqId) return;
+
       if (config.paginated) {
         setReportData(res.data.items || []);
         setReportTotal(res.data.total ?? 0);
@@ -147,14 +179,20 @@ export default function DashboardPage() {
         setReportTotal(items.length);
       }
     } catch (err: any) {
-      const detail = err?.response?.data?.detail;
-      setReportError(
-        typeof detail === "string" ? detail : "Не удалось сформировать отчёт.",
-      );
-      setReportData([]);
-      setReportTotal(0);
+      if (reportRequestRef.current === reqId) {
+        const detail = err?.response?.data?.detail;
+        setReportError(
+          typeof detail === "string"
+            ? detail
+            : "Не удалось сформировать отчёт.",
+        );
+        setReportData([]);
+        setReportTotal(0);
+      }
     } finally {
-      setIsReportLoading(false);
+      if (reportRequestRef.current === reqId) {
+        setIsReportLoading(false);
+      }
     }
   }, [activeReport, reportSkip, reportLimit]);
 
@@ -164,29 +202,84 @@ export default function DashboardPage() {
     }
   }, [fetchReport, activeReport]);
 
+  const executeSearch = useCallback(
+    async (query: string, currentSkip: number, currentLimit: number) => {
+      const trimmed = query.trim();
+      if (!trimmed) {
+        setSearchData([]);
+        setSearchTotal(0);
+        return;
+      }
+
+      const reqId = ++searchRequestRef.current;
+      setIsSearchLoading(true);
+      setSearchError("");
+      try {
+        const res = await api.get("/search", {
+          params: { q: trimmed, skip: currentSkip, limit: currentLimit },
+        });
+        if (searchRequestRef.current !== reqId) return;
+        setSearchData(res.data.items || []);
+        setSearchTotal(res.data.total ?? 0);
+      } catch (err: any) {
+        if (searchRequestRef.current === reqId) {
+          const detail = err?.response?.data?.detail;
+          setSearchError(
+            typeof detail === "string" ? detail : "Не удалось выполнить поиск.",
+          );
+          setSearchData([]);
+          setSearchTotal(0);
+        }
+      } finally {
+        if (searchRequestRef.current === reqId) {
+          setIsSearchLoading(false);
+        }
+      }
+    },
+    [],
+  );
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/");
+  };
+
+  const resetSearchState = () => {
+    searchRequestRef.current++;
+    setIsSearchView(false);
+    setSearchData([]);
+    setSearchTotal(0);
+    setSearchSkip(0);
+    setSearchError("");
+    setIsSearchLoading(false);
+    setAppliedSearchQuery("");
   };
 
   const handleTableChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setActiveTable(e.target.value);
     setSkip(0);
     setData([]);
+    setTotal(0);
+    tableRequestRef.current++;
     detailsRequestRef.current++;
     setSelectedRecord(null);
     setFormModal({ isOpen: false, mode: "create" });
     setActiveReport(null);
     setReportData([]);
+    setReportTotal(0);
+    reportRequestRef.current++;
+    resetSearchState();
   };
 
   const handleReportButtonClick = (config: ReportConfig) => {
+    resetSearchState();
     setPendingReport(config);
   };
 
   const handleReportSubmit = (params: Record<string, string>) => {
     if (!pendingReport) return;
     setPendingReport(null);
+    resetSearchState();
     setActiveReport({ config: pendingReport, params });
     setReportSkip(0);
     setReportLimit(20);
@@ -194,8 +287,34 @@ export default function DashboardPage() {
     setReportTotal(0);
   };
 
+  const handleSearchButtonClick = () => {
+    setActiveReport(null);
+    setReportData([]);
+    setReportTotal(0);
+    reportRequestRef.current++;
+    resetSearchState();
+    setIsSearchView(true);
+  };
+
+  const handleSearchSubmit = () => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSearchError("Введите название продукта для поиска.");
+      setSearchData([]);
+      setSearchTotal(0);
+      return;
+    }
+    setAppliedSearchQuery(trimmed);
+    setSearchSkip(0);
+    executeSearch(trimmed, 0, searchLimit);
+  };
+
+  const handleCloseSearch = () => {
+    resetSearchState();
+  };
+
   const handleRowClick = async (row: any) => {
-    if (activeReport) return;
+    if (activeReport || isSearchView) return;
 
     const reqId = ++detailsRequestRef.current;
     setSelectedRecord(row);
@@ -241,21 +360,64 @@ export default function DashboardPage() {
   const tableColumns = getVisibleColumns(activeTable, user.is_admin);
   const tableConfig = TABLE_CONFIGS[activeTable];
   const isReportView = !!activeReport;
+  const isCustomView = isReportView || isSearchView;
 
   const canEdit =
     user.is_admin || activeTable === "dishes" || activeTable === "recipes";
 
-  const currentColumns = isReportView
-    ? activeReport.config.columns
-    : tableColumns;
+  const currentColumns = isSearchView
+    ? SEARCH_COLUMNS
+    : isReportView
+      ? activeReport.config.columns
+      : tableColumns;
 
-  const currentRows = isReportView ? reportData : data;
-  const currentLoading = isReportView ? isReportLoading : isLoading;
-  const currentError = isReportView ? reportError : error;
-  const currentPaginated = isReportView ? activeReport.config.paginated : true;
-  const currentTotal = isReportView ? reportTotal : total;
-  const currentSkip = isReportView ? reportSkip : skip;
-  const currentLimit = isReportView ? reportLimit : limit;
+  const currentRows = isSearchView
+    ? searchData
+    : isReportView
+      ? reportData
+      : data;
+
+  const currentLoading = isSearchView
+    ? isSearchLoading
+    : isReportView
+      ? isReportLoading
+      : isLoading;
+
+  const currentError = isSearchView
+    ? searchError
+    : isReportView
+      ? reportError
+      : error;
+
+  const currentPaginated = isSearchView
+    ? true
+    : isReportView
+      ? activeReport.config.paginated
+      : true;
+
+  const currentTotal = isSearchView
+    ? searchTotal
+    : isReportView
+      ? reportTotal
+      : total;
+
+  const currentSkip = isSearchView
+    ? searchSkip
+    : isReportView
+      ? reportSkip
+      : skip;
+
+  const currentLimit = isSearchView
+    ? searchLimit
+    : isReportView
+      ? reportLimit
+      : limit;
+
+  const tbodyKey = isSearchView
+    ? `search-${appliedSearchQuery}-${searchSkip}-${searchLimit}`
+    : isReportView
+      ? `report-${activeReport.config.id}-${reportSkip}-${reportLimit}`
+      : `table-${activeTable}-${skip}-${limit}`;
 
   return (
     <div className="h-screen w-full overflow-hidden bg-slate-50 flex font-sans">
@@ -267,6 +429,23 @@ export default function DashboardPage() {
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-6 overflow-y-auto">
+          <div className="space-y-1">
+            <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Поиск
+            </p>
+            <button
+              onClick={handleSearchButtonClick}
+              className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm rounded-lg transition-colors text-left ${
+                isSearchView
+                  ? "bg-blue-600 text-white font-medium"
+                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+              }`}
+            >
+              <Search size={16} className="shrink-0" />
+              <span className="truncate">Поиск рецептов по продукту</span>
+            </button>
+          </div>
+
           <div className="space-y-1">
             <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
               Отчёты
@@ -315,17 +494,46 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-200 shrink-0">
             <div className="flex items-center gap-4">
               <label className="text-sm font-medium text-slate-700">
-                {isReportView ? "Отчёт:" : "Таблица:"}
+                {isSearchView ? "Поиск:" : isReportView ? "Отчёт:" : "Таблица:"}
               </label>
-              {isReportView ? (
+
+              {isSearchView ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleSearchSubmit();
+                    }}
+                    placeholder="Введите название продукта..."
+                    className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none w-64"
+                  />
+                  <button
+                    onClick={handleSearchSubmit}
+                    disabled={isSearchLoading}
+                    className="px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
+                  >
+                    Найти
+                  </button>
+                  <button
+                    onClick={handleCloseSearch}
+                    className="text-sm text-blue-600 hover:underline"
+                  >
+                    Вернуться к таблицам
+                  </button>
+                </div>
+              ) : isReportView ? (
                 <div className="flex items-center gap-3">
                   <span className="border border-slate-200 bg-slate-50 rounded-lg px-4 py-2 text-sm font-medium">
                     {activeReport.config.label}
                   </span>
                   <button
                     onClick={() => {
+                      reportRequestRef.current++;
                       setActiveReport(null);
                       setReportData([]);
+                      setReportTotal(0);
                     }}
                     className="text-sm text-blue-600 hover:underline"
                   >
@@ -348,7 +556,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              {!isReportView && canEdit && (
+              {!isCustomView && canEdit && (
                 <button
                   onClick={() => setFormModal({ isOpen: true, mode: "create" })}
                   className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
@@ -359,7 +567,15 @@ export default function DashboardPage() {
 
               <button
                 onClick={() => {
-                  if (isReportView) {
+                  if (isSearchView) {
+                    if (appliedSearchQuery.trim()) {
+                      executeSearch(
+                        appliedSearchQuery,
+                        searchSkip,
+                        searchLimit,
+                      );
+                    }
+                  } else if (isReportView) {
                     fetchReport();
                   } else {
                     fetchData();
@@ -395,16 +611,18 @@ export default function DashboardPage() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody key={tbodyKey} className="divide-y divide-slate-100">
                   {currentLoading ? (
                     <tr>
                       <td
                         colSpan={currentColumns.length || 1}
                         className="px-6 py-10 text-center text-slate-400"
                       >
-                        {isReportView
-                          ? "Формирование отчёта..."
-                          : "Загрузка данных..."}
+                        {isSearchView
+                          ? "Выполнение поиска..."
+                          : isReportView
+                            ? "Формирование отчёта..."
+                            : "Загрузка данных..."}
                       </td>
                     </tr>
                   ) : currentRows.length === 0 ? (
@@ -413,16 +631,18 @@ export default function DashboardPage() {
                         colSpan={currentColumns.length || 1}
                         className="px-6 py-10 text-center text-slate-400"
                       >
-                        Нет данных для отображения
+                        {isSearchView && !appliedSearchQuery
+                          ? "Введите запрос и нажмите «Найти»"
+                          : "Нет данных для отображения"}
                       </td>
                     </tr>
                   ) : (
                     currentRows.map((row, idx) => (
                       <tr
-                        key={row.id || idx}
+                        key={row.id ?? row.recipe_id ?? idx}
                         onClick={() => handleRowClick(row)}
                         className={`transition-colors ${
-                          !isReportView ? "cursor-pointer" : ""
+                          !isCustomView ? "cursor-pointer" : ""
                         } hover:bg-slate-100 ${
                           idx % 2 === 0 ? "bg-slate-100/50" : "bg-white"
                         }`}
@@ -461,7 +681,11 @@ export default function DashboardPage() {
                   skip={currentSkip}
                   limit={currentLimit}
                   onChange={(newSkip, newLimit) => {
-                    if (isReportView) {
+                    if (isSearchView) {
+                      setSearchSkip(newSkip);
+                      setSearchLimit(newLimit);
+                      executeSearch(appliedSearchQuery, newSkip, newLimit);
+                    } else if (isReportView) {
                       setReportSkip(newSkip);
                       setReportLimit(newLimit);
                     } else {
@@ -483,7 +707,7 @@ export default function DashboardPage() {
         onSubmit={handleReportSubmit}
       />
 
-      {!isReportView && selectedRecord && !formModal.isOpen && (
+      {!isCustomView && selectedRecord && !formModal.isOpen && (
         <RecordDetailsModal
           record={selectedRecord}
           tableLabel={tableConfig.label}
@@ -496,7 +720,7 @@ export default function DashboardPage() {
         />
       )}
 
-      {!isReportView &&
+      {!isCustomView &&
         formModal.isOpen &&
         (formModal.mode === "create" || selectedRecord) && (
           <RecordFormModal
