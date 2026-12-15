@@ -15,6 +15,7 @@ from app.schemas.reports import (
     RecipeCaloriesReport, CountryDishesReport, RecipeCaloriesItem,
     DishSearchItem, RecipeProductsItem,
 )
+from app.schemas.search import RecipeProductSearchItem
 
 __all__ = [
     "UserRegister", "UserRead", "Token",
@@ -26,4 +27,5 @@ __all__ = [
     "CountryRead", "CountryUpdate",
     "RecipeCaloriesReport", "CountryDishesReport", "RecipeCaloriesItem",
     "DishSearchItem", "RecipeProductsItem",
+    "RecipeProductSearchItem",
 ]
