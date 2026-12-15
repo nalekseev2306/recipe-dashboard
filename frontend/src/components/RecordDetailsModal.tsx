@@ -3,8 +3,7 @@ import { Modal } from './ui/Modal';
 import { FIELD_LABELS } from '../utils/tableForms';
 
 interface RecordDetailsModalProps {
-  record: any | null;
-  loading: boolean;
+  record: any;
   tableLabel: string;
   isAdmin: boolean;
   onClose: () => void;
@@ -27,7 +26,6 @@ const FK_TO_RELATION: Record<string, string> = {
 
 export function RecordDetailsModal({
   record,
-  loading,
   tableLabel,
   isAdmin,
   onClose,
@@ -137,88 +135,80 @@ export function RecordDetailsModal({
     return String(value);
   };
 
-  const visibleEntries = record
-    ? Object.entries(record).filter(([key]) => {
-        const relationKey = FK_TO_RELATION[key];
-        if (
-          relationKey &&
-          record[relationKey] !== undefined &&
-          record[relationKey] !== null
-        ) {
-          return false;
-        }
-        return true;
-      })
-    : [];
+  const visibleEntries = Object.entries(record).filter(([key]) => {
+    const relationKey = FK_TO_RELATION[key];
+    if (
+      relationKey &&
+      record[relationKey] !== undefined &&
+      record[relationKey] !== null
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   return (
     <Modal
-      isOpen={!!record || loading}
+      isOpen={true}
       onClose={onClose}
       title={`Запись таблицы: ${tableLabel}`}
       maxWidth="max-w-2xl"
     >
-      {loading ? (
-        <div className="py-10 text-center text-slate-400">
-          Загрузка данных...
-        </div>
-      ) : record ? (
-        <div className="space-y-4">
-          {deleteError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
-              {deleteError}
-            </div>
-          )}
-
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
-            {visibleEntries.map(([key, value]) => (
-              <div
-                key={key}
-                className="grid grid-cols-3 gap-4 px-4 py-3 text-sm"
-              >
-                <div className="font-medium text-slate-500">
-                  {FIELD_LABELS[key] || key}
-                </div>
-                <div className="col-span-2 text-slate-800 break-words">
-                  {renderValue(key, value)}
-                </div>
-              </div>
-            ))}
+      <div className="space-y-4">
+        {deleteError && (
+          <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg">
+            {deleteError}
           </div>
+        )}
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isDeleting}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
+        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+          {visibleEntries.map(([key, value]) => (
+            <div
+              key={key}
+              className="grid grid-cols-3 gap-4 px-4 py-3 text-sm"
             >
-              Закрыть
-            </button>
-
-            {isAdmin && (
-              <>
-                <button
-                  type="button"
-                  onClick={onEdit}
-                  disabled={isDeleting}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
-                >
-                  Редактировать
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDeleteClick}
-                  disabled={isDeleting}
-                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50"
-                >
-                  {isDeleting ? 'Удаление...' : 'Удалить'}
-                </button>
-              </>
-            )}
-          </div>
+              <div className="font-medium text-slate-500">
+                {FIELD_LABELS[key] || key}
+              </div>
+              <div className="col-span-2 text-slate-800 break-words">
+                {renderValue(key, value)}
+              </div>
+            </div>
+          ))}
         </div>
-      ) : null}
+
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isDeleting}
+            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
+          >
+            Закрыть
+          </button>
+
+          {isAdmin && (
+            <>
+              <button
+                type="button"
+                onClick={onEdit}
+                disabled={isDeleting}
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
+              >
+                Редактировать
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteClick}
+                disabled={isDeleting}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50"
+              >
+                {isDeleting ? 'Удаление...' : 'Удалить'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
     </Modal>
   );
 }

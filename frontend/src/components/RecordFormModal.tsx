@@ -2,10 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { api } from '../api/client';
-import {
-  type FormField,
-  TABLE_FORM_CONFIGS,
-} from '../utils/tableForms';
+import { type FormField, TABLE_FORM_CONFIGS } from '../utils/tableForms';
 
 interface RecordFormModalProps {
   isOpen: boolean;
@@ -57,7 +54,6 @@ export function RecordFormModal({
   const [ingredients, setIngredients] = useState<IngredientRow[]>([]);
   const [optionsMap, setOptionsMap] = useState<Record<string, any[]>>({});
   const [productsOptions, setProductsOptions] = useState<any[]>([]);
-  const [isLoadingOptions, setIsLoadingOptions] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -89,7 +85,6 @@ export function RecordFormModal({
     }
 
     const loadOptions = async () => {
-      setIsLoadingOptions(true);
       try {
         const uniqueEndpoints = Array.from(
           new Set(
@@ -113,8 +108,6 @@ export function RecordFormModal({
         }
       } catch {
         setError('Не удалось загрузить варианты для выпадающих списков');
-      } finally {
-        setIsLoadingOptions(false);
       }
     };
 
@@ -267,126 +260,112 @@ export function RecordFormModal({
           </div>
         )}
 
-        {isLoadingOptions && fields.some((f) => f.type === 'select') ? (
-          <div className="py-6 text-center text-slate-400">
-            Загрузка справочников...
-          </div>
-        ) : (
-          <>
-            {fields.map((field) => {
-              if (field.type === 'ingredients') {
-                return (
-                  <div key={field.name} className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label className="text-sm font-medium text-slate-700">
-                        {field.label}
-                      </label>
+        {fields.map((field) => {
+          if (field.type === 'ingredients') {
+            return (
+              <div key={field.name} className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium text-slate-700">
+                    {field.label}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={addIngredientRow}
+                    className="flex items-center gap-1 text-xs text-blue-600 hover:underline"
+                  >
+                    <Plus size={14} /> Добавить ингредиент
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {ingredients.map((row, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <select
+                        value={row.products_id}
+                        onChange={(e) =>
+                          updateIngredient(idx, 'products_id', e.target.value)
+                        }
+                        className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                      >
+                        <option value="">Выберите продукт</option>
+                        {productsOptions.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        step="0.001"
+                        min="0.001"
+                        required
+                        placeholder="Кол-во"
+                        value={row.quantity}
+                        onChange={(e) =>
+                          updateIngredient(idx, 'quantity', e.target.value)
+                        }
+                        className="w-28 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                      />
                       <button
                         type="button"
-                        onClick={addIngredientRow}
-                        className="flex items-center gap-1 text-xs text-blue-600 hover:underline"
+                        onClick={() => removeIngredientRow(idx)}
+                        className="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                        title="Удалить строку"
                       >
-                        <Plus size={14} /> Добавить ингредиент
+                        <Trash2 size={16} />
                       </button>
                     </div>
-                    <div className="space-y-2">
-                      {ingredients.map((row, idx) => (
-                        <div key={idx} className="flex items-center gap-2">
-                          <select
-                            value={row.products_id}
-                            onChange={(e) =>
-                              updateIngredient(idx, 'products_id', e.target.value)
-                            }
-                            className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                          >
-                            <option value="">Выберите продукт</option>
-                            {productsOptions.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.name}
-                              </option>
-                            ))}
-                          </select>
-                          <input
-                            type="number"
-                            step="0.001"
-                            min="0.001"
-                            required
-                            placeholder="Кол-во"
-                            value={row.quantity}
-                            onChange={(e) =>
-                              updateIngredient(idx, 'quantity', e.target.value)
-                            }
-                            className="w-28 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeIngredientRow(idx)}
-                            className="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
-                            title="Удалить строку"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <div key={field.name}>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    {field.label}
-                    {field.required && (
-                      <span className="text-red-500 ml-0.5">*</span>
-                    )}
-                  </label>
-
-                  {field.type === 'textarea' ? (
-                    <textarea
-                      required={field.required}
-                      rows={4}
-                      value={values[field.name] ?? ''}
-                      onChange={(e) =>
-                        handleChange(field.name, e.target.value)
-                      }
-                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                    />
-                  ) : field.type === 'select' ? (
-                    <select
-                      required={field.required}
-                      value={values[field.name] ?? ''}
-                      onChange={(e) =>
-                        handleChange(field.name, e.target.value)
-                      }
-                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                    >
-                      <option value="">Выберите значение</option>
-                      {(optionsMap[field.optionsEndpoint || ''] || []).map(
-                        (opt: any) => (
-                          <option key={opt.id} value={opt.id}>
-                            {opt.name}
-                          </option>
-                        )
-                      )}
-                    </select>
-                  ) : (
-                    <input
-                      type={field.type === 'number' ? 'number' : 'text'}
-                      step={field.step}
-                      required={field.required}
-                      value={values[field.name] ?? ''}
-                      onChange={(e) =>
-                        handleChange(field.name, e.target.value)
-                      }
-                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                    />
-                  )}
+                  ))}
                 </div>
-              );
-            })}
-          </>
-        )}
+              </div>
+            );
+          }
+
+          return (
+            <div key={field.name}>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                {field.label}
+                {field.required && (
+                  <span className="text-red-500 ml-0.5">*</span>
+                )}
+              </label>
+
+              {field.type === 'textarea' ? (
+                <textarea
+                  required={field.required}
+                  rows={4}
+                  value={values[field.name] ?? ''}
+                  onChange={(e) => handleChange(field.name, e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              ) : field.type === 'select' ? (
+                <select
+                  required={field.required}
+                  value={values[field.name] ?? ''}
+                  onChange={(e) => handleChange(field.name, e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                >
+                  <option value="">Выберите значение</option>
+                  {(optionsMap[field.optionsEndpoint || ''] || []).map(
+                    (opt: any) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.name}
+                      </option>
+                    )
+                  )}
+                </select>
+              ) : (
+                <input
+                  type={field.type === 'number' ? 'number' : 'text'}
+                  step={field.step}
+                  required={field.required}
+                  value={values[field.name] ?? ''}
+                  onChange={(e) => handleChange(field.name, e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              )}
+            </div>
+          );
+        })}
 
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
           <button
@@ -399,7 +378,7 @@ export function RecordFormModal({
           </button>
           <button
             type="submit"
-            disabled={isSubmitting || isLoadingOptions}
+            disabled={isSubmitting}
             className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
           >
             {isSubmitting

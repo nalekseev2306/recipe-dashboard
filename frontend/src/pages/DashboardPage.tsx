@@ -66,7 +66,6 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
 
   const [selectedRecord, setSelectedRecord] = useState<any | null>(null);
-  const [isDetailsLoading, setIsDetailsLoading] = useState(false);
   const [formModal, setFormModal] = useState<{
     isOpen: boolean;
     mode: "create" | "edit";
@@ -176,7 +175,6 @@ export default function DashboardPage() {
     setData([]);
     detailsRequestRef.current++;
     setSelectedRecord(null);
-    setIsDetailsLoading(false);
     setFormModal({ isOpen: false, mode: "create" });
     setActiveReport(null);
     setReportData([]);
@@ -204,7 +202,6 @@ export default function DashboardPage() {
 
     if (!SINGLE_GET_TABLES.has(activeTable)) return;
 
-    setIsDetailsLoading(true);
     try {
       const endpoint = TABLE_CONFIGS[activeTable].endpoint;
       const res = await api.get(`${endpoint}/${row.id}`);
@@ -212,16 +209,11 @@ export default function DashboardPage() {
         setSelectedRecord(res.data);
       }
     } catch {
-    } finally {
-      if (detailsRequestRef.current === reqId) {
-        setIsDetailsLoading(false);
-      }
     }
   };
 
   const handleCloseDetails = () => {
     detailsRequestRef.current++;
-    setIsDetailsLoading(false);
     setSelectedRecord(null);
   };
 
@@ -490,7 +482,6 @@ export default function DashboardPage() {
       {!isReportView && selectedRecord && !formModal.isOpen && (
         <RecordDetailsModal
           record={selectedRecord}
-          loading={isDetailsLoading}
           tableLabel={tableConfig.label}
           isAdmin={user.is_admin}
           onClose={handleCloseDetails}
