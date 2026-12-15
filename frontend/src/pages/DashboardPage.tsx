@@ -639,7 +639,11 @@ export default function DashboardPage() {
                   ) : (
                     currentRows.map((row, idx) => (
                       <tr
-                        key={row.id ?? row.recipe_id ?? idx}
+                        key={
+                          isSearchView
+                            ? `search-${row.recipe_id ?? ""}-${row.product_name ?? ""}-${idx}`
+                            : (row.id ?? idx)
+                        }
                         onClick={() => handleRowClick(row)}
                         className={`transition-colors ${
                           !isCustomView ? "cursor-pointer" : ""
