@@ -1,14 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Database, RefreshCw } from "lucide-react";
+import { LogOut, Database, RefreshCw, Plus } from "lucide-react";
 import { authApi } from "../api/auth";
 import { api } from "../api/client";
 import { Pagination } from "../components/ui/Pagination";
+import { RecordDetailsModal } from "../components/RecordDetailsModal";
+import { RecordFormModal } from "../components/RecordFormModal";
 import {
   TABLE_CONFIGS,
   getNestedValue,
   getVisibleColumns,
 } from "../utils/tableHelpers";
+
+const SINGLE_GET_TABLES = new Set(["products", "dishes", "recipes"]);
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -24,6 +28,14 @@ export default function DashboardPage() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [selectedRecord, setSelectedRecord] = useState<any | null>(null);
+  const [isDetailsLoading, setIsDetailsLoading] = useState(false);
+
+  const [formModal, setFormModal] = useState<{
+    isOpen: boolean;
+    mode: "create" | "edit";
+  }>({ isOpen: false, mode: "create" });
 
   useEffect(() => {
     authApi
@@ -70,6 +82,35 @@ export default function DashboardPage() {
     setActiveTable(e.target.value);
     setSkip(0);
     setData([]);
+    setSelectedRecord(null);
+  };
+
+  const handleRowClick = async (row: any) => {
+    setSelectedRecord(row);
+    if (!SINGLE_GET_TABLES.has(activeTable)) return;
+
+    setIsDetailsLoading(true);
+    try {
+      const endpoint = TABLE_CONFIGS[activeTable].endpoint;
+      const res = await api.get(`${endpoint}/${row.id}`);
+      setSelectedRecord(res.data);
+    } catch {
+    } finally {
+      setIsDetailsLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedRecord) return;
+    const endpoint = TABLE_CONFIGS[activeTable].endpoint;
+    await api.delete(`${endpoint}/${selectedRecord.id}`);
+    setSelectedRecord(null);
+
+    if (data.length === 1 && skip > 0) {
+      setSkip(Math.max(0, skip - limit));
+    } else {
+      fetchData();
+    }
   };
 
   if (!user)
@@ -80,10 +121,10 @@ export default function DashboardPage() {
     );
 
   const columns = getVisibleColumns(activeTable, user.is_admin);
+  const tableConfig = TABLE_CONFIGS[activeTable];
 
   return (
     <div className="h-screen w-full overflow-hidden bg-slate-50 flex font-sans">
-      
       {/* ЛЕВАЯ ПАНЕЛЬ */}
       <aside className="w-64 bg-slate-900 text-white flex flex-col fixed inset-y-0 z-20">
         <div className="p-6 border-b border-slate-800">
@@ -135,19 +176,33 @@ export default function DashboardPage() {
               </select>
             </div>
 
-            <button
-              onClick={fetchData}
-              disabled={isLoading}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 disabled:opacity-50"
-            >
-              <RefreshCw
-                size={16}
-                className={isLoading ? "animate-spin" : ""}
-              />{" "}
-              Обновить
-            </button>
+            <div className="flex items-center gap-2">
+              {user.is_admin && (
+                <button
+                  onClick={() =>
+                    setFormModal({ isOpen: true, mode: "create" })
+                  }
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                >
+                  <Plus size={16} /> Создать запись
+                </button>
+              )}
+
+              <button
+                onClick={fetchData}
+                disabled={isLoading}
+                className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={16}
+                  className={isLoading ? "animate-spin" : ""}
+                />{" "}
+                Обновить
+              </button>
+            </div>
           </div>
 
+          {/* ТАБЛИЦА */}
           <div className="bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col flex-1 min-h-0 overflow-hidden">
             {error && (
               <div className="p-4 bg-red-50 text-red-600 border-b border-red-100 text-sm shrink-0">
@@ -209,7 +264,7 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </div>
-
+            
             {!isLoading && data.length > 0 && (
               <div className="shrink-0 border-b border-slate-200">
                 <Pagination
@@ -226,6 +281,36 @@ export default function DashboardPage() {
           </div>
         </div>
       </main>
+
+      {/* МОДАЛКА ПРОСМОТРА ЗАПИСИ */}
+      <RecordDetailsModal
+        record={selectedRecord}
+        loading={isDetailsLoading}
+        tableLabel={tableConfig.label}
+        isAdmin={user.is_admin}
+        onClose={() => setSelectedRecord(null)}
+        onEdit={() => {
+          setFormModal({ isOpen: true, mode: "edit" });
+        }}
+        onDelete={handleDelete}
+      />
+
+      {/* МОДАЛКА СОЗДАНИЯ / РЕДАКТИРОВАНИЯ */}
+      <RecordFormModal
+        isOpen={formModal.isOpen}
+        mode={formModal.mode}
+        tableKey={activeTable}
+        tableLabel={tableConfig.label}
+        endpoint={tableConfig.endpoint}
+        initialRecord={formModal.mode === "edit" ? selectedRecord : null}
+        isAdmin={user.is_admin}
+        onClose={() => setFormModal({ isOpen: false, mode: "create" })}
+        onSuccess={() => {
+          setFormModal({ isOpen: false, mode: "create" });
+          setSelectedRecord(null);
+          fetchData();
+        }}
+      />
     </div>
   );
 }
