@@ -12,6 +12,19 @@ interface RecordDetailsModalProps {
   onDelete: () => Promise<void>;
 }
 
+const FK_TO_RELATION: Record<string, string> = {
+  continents_id: 'continent',
+  product_groups_id: 'product_group',
+  units_id: 'unit',
+  dish_types_id: 'dish_type',
+  countries_id: 'country',
+  seasons_id: 'season',
+  dishes_id: 'dish',
+  cooking_methods_id: 'cooking_method',
+  products_id: 'product',
+  recipes_id: 'recipe',
+};
+
 export function RecordDetailsModal({
   record,
   loading,
@@ -78,6 +91,32 @@ export function RecordDetailsModal({
           </div>
         );
       }
+
+      if (key === 'recipes' && value.length > 0) {
+        return (
+          <div className="mt-1 border border-slate-200 rounded-lg overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="px-3 py-2 text-left font-medium">ID</th>
+                  <th className="px-3 py-2 text-left font-medium">Название</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {value.map((rec: any, index: number) => (
+                  <tr key={rec.id ?? index}>
+                    <td className="px-3 py-2">{rec.id ?? '—'}</td>
+                    <td className="px-3 py-2">
+                      {rec.title ?? rec.name ?? '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+
       return value.length === 0 ? (
         <span className="text-slate-400">Пусто</span>
       ) : (
@@ -87,13 +126,30 @@ export function RecordDetailsModal({
       );
     }
     if (typeof value === 'object') {
-      if (value.name !== undefined) {
-        return `${value.name}${value.id !== undefined ? ` (ID: ${value.id})` : ''}`;
+      const displayName = value.name ?? value.title;
+      if (displayName !== undefined) {
+        return `${displayName}${
+          value.id !== undefined ? ` (ID: ${value.id})` : ''
+        }`;
       }
       return JSON.stringify(value);
     }
     return String(value);
   };
+
+  const visibleEntries = record
+    ? Object.entries(record).filter(([key]) => {
+        const relationKey = FK_TO_RELATION[key];
+        if (
+          relationKey &&
+          record[relationKey] !== undefined &&
+          record[relationKey] !== null
+        ) {
+          return false;
+        }
+        return true;
+      })
+    : [];
 
   return (
     <Modal
@@ -103,7 +159,9 @@ export function RecordDetailsModal({
       maxWidth="max-w-2xl"
     >
       {loading ? (
-        <div className="py-10 text-center text-slate-400">Загрузка данных...</div>
+        <div className="py-10 text-center text-slate-400">
+          Загрузка данных...
+        </div>
       ) : record ? (
         <div className="space-y-4">
           {deleteError && (
@@ -113,8 +171,11 @@ export function RecordDetailsModal({
           )}
 
           <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
-            {Object.entries(record).map(([key, value]) => (
-              <div key={key} className="grid grid-cols-3 gap-4 px-4 py-3 text-sm">
+            {visibleEntries.map(([key, value]) => (
+              <div
+                key={key}
+                className="grid grid-cols-3 gap-4 px-4 py-3 text-sm"
+              >
                 <div className="font-medium text-slate-500">
                   {FIELD_LABELS[key] || key}
                 </div>

@@ -5,7 +5,6 @@ import { api } from '../api/client';
 import {
   type FormField,
   TABLE_FORM_CONFIGS,
-//   FIELD_LABELS,
 } from '../utils/tableForms';
 
 interface RecordFormModalProps {
@@ -62,7 +61,6 @@ export function RecordFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Инициализация значений и загрузка опций для select
   useEffect(() => {
     if (!isOpen || !config) return;
 
@@ -90,7 +88,6 @@ export function RecordFormModal({
       setIngredients([]);
     }
 
-    // Загружаем справочники для select-полей
     const loadOptions = async () => {
       setIsLoadingOptions(true);
       try {
@@ -114,7 +111,7 @@ export function RecordFormModal({
           const prodRes = await api.get('/products', { params: { limit: 100 } });
           setProductsOptions(prodRes.data.items || prodRes.data || []);
         }
-      } catch (err) {
+      } catch {
         setError('Не удалось загрузить варианты для выпадающих списков');
       } finally {
         setIsLoadingOptions(false);
@@ -160,11 +157,8 @@ export function RecordFormModal({
         if (field.type === 'ingredients') continue;
         const raw = values[field.name];
         if (field.type === 'number') {
-          if (raw === '' || raw === undefined) {
-            payload[field.name] = null;
-          } else {
-            payload[field.name] = Number(raw);
-          }
+          payload[field.name] =
+            raw === '' || raw === undefined ? null : Number(raw);
         } else if (field.type === 'select') {
           payload[field.name] = raw ? Number(raw) : null;
         } else {
@@ -172,7 +166,6 @@ export function RecordFormModal({
         }
       }
 
-      // Для рецептов добавляем ингредиенты только при создании
       if (tableKey === 'recipes' && mode === 'create') {
         const preparedIngredients = ingredients
           .filter((i) => i.products_id !== '' && i.quantity !== '')
@@ -194,7 +187,6 @@ export function RecordFormModal({
         if (!initialRecord?.id) throw new Error('Не указан ID записи');
         await api.put(`${endpoint}/${initialRecord.id}`, payload);
 
-        // Для рецепта обновляем ингредиенты через отдельные эндпоинты
         if (tableKey === 'recipes') {
           const recipeId = initialRecord.id;
           const oldList: any[] = initialRecord.ingredients || [];
@@ -218,7 +210,6 @@ export function RecordFormModal({
             newList.map((i) => [i.products_id, i.quantity])
           );
 
-          // Добавляем новые или обновляем изменённые
           for (const item of newList) {
             const oldQty = oldMap.get(item.products_id);
             if (oldQty === undefined) {
@@ -231,7 +222,6 @@ export function RecordFormModal({
             }
           }
 
-          // Удаляем те, что были удалены из формы
           for (const [oldProductId] of oldMap.entries()) {
             if (!newMap.has(oldProductId)) {
               await api.delete(
@@ -244,21 +234,15 @@ export function RecordFormModal({
 
       onSuccess();
     } catch (err: any) {
-      if (err instanceof Error && !err.cause) {
+      const detail = err?.response?.data?.detail;
+      if (typeof detail === 'string') {
+        setError(detail);
+      } else if (Array.isArray(detail)) {
+        setError(detail.map((d: any) => d.msg || JSON.stringify(d)).join('; '));
+      } else if (err instanceof Error && err.message) {
         setError(err.message);
       } else {
-        const detail = err?.response?.data?.detail;
-        if (typeof detail === 'string') {
-          setError(detail);
-        } else if (Array.isArray(detail)) {
-          setError(
-            detail
-              .map((d: any) => d.msg || JSON.stringify(d))
-              .join('; ')
-          );
-        } else {
-          setError('Не удалось сохранить запись');
-        }
+        setError('Не удалось сохранить запись');
       }
     } finally {
       setIsSubmitting(false);

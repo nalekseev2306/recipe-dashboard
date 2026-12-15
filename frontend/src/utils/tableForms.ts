@@ -35,6 +35,8 @@ export const FIELD_LABELS: Record<string, string> = {
   dish: 'Блюдо',
   product: 'Продукт',
   ingredients: 'Ингредиенты',
+  recipes: 'Рецепты',
+  recipe: 'Рецепт',
   continents_id: 'Континент (ID)',
   product_groups_id: 'Группа продуктов (ID)',
   units_id: 'Единица измерения (ID)',
