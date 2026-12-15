@@ -310,7 +310,7 @@ export default function DashboardPage() {
         setSelectedRecord(res.data);
       }
     } catch {
-      // оставляем данные строки
+
     }
   };
 

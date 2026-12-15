@@ -1,4 +1,3 @@
-// src/pages/AuthPage.tsx
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '../api/auth';
@@ -54,7 +53,6 @@ export default function AuthPage() {
     <div className="min-h-screen flex items-center justify-center bg-canvas p-4 font-sans">
       <div className="max-w-md w-full bg-surface rounded-xl shadow-sm border border-line p-8 transition-all duration-300">
 
-        {/* Заголовок меняется в зависимости от режима */}
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-ink">
             {isLogin ? 'Вход в систему' : 'Регистрация'}
@@ -66,7 +64,6 @@ export default function AuthPage() {
           </p>
         </div>
 
-        {/* Блок ошибки */}
         {error && (
           <div className="mb-4 p-3 bg-danger-soft border border-danger/20 text-danger text-sm rounded-lg animate-pulse">
             {error}
@@ -110,7 +107,6 @@ export default function AuthPage() {
           </button>
         </form>
 
-        {/* Переключатель режимов */}
         <p className="mt-6 text-center text-sm text-muted">
           {isLogin ? 'Нет аккаунта? ' : 'Уже есть аккаунт? '}
           <button

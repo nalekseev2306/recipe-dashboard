@@ -15,10 +15,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Главная страница — это авторизация */}
         <Route path="/" element={<AuthPage />} />
         
-        {/* Защищенный интерфейс базы данных */}
         <Route 
           path="/dashboard" 
           element={
@@ -28,7 +26,6 @@ export default function App() {
           } 
         />
         
-        {/* Если ввели неверный URL — на главную */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

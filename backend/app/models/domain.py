@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, Numeric, String, Text, Integer
+from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
@@ -57,7 +57,9 @@ class Dish(Base):
     dish_type: Mapped[DishType] = relationship(back_populates="dishes")
     country: Mapped[Country] = relationship(back_populates="dishes")
     season: Mapped[Season] = relationship(back_populates="dishes")
-    recipes: Mapped[list["Recipe"]] = relationship(back_populates="dish", cascade="all, delete-orphan")
+    recipes: Mapped[list["Recipe"]] = relationship(
+        back_populates="dish", cascade="all, delete-orphan"
+    )
 
 
 class CookingMethod(Base):
@@ -80,7 +82,9 @@ class Recipe(Base):
 
     dish: Mapped[Dish] = relationship(back_populates="recipes")
     cooking_method: Mapped["CookingMethod"] = relationship(back_populates="recipes")
-    ingredients: Mapped[list["RecipeIngredient"]] = relationship(back_populates="recipe", cascade="all, delete-orphan")
+    ingredients: Mapped[list["RecipeIngredient"]] = relationship(
+        back_populates="recipe", cascade="all, delete-orphan"
+    )
 
 
 class ProductGroup(Base):
@@ -113,15 +117,21 @@ class Product(Base):
 
     product_group: Mapped["ProductGroup"] = relationship(back_populates="products")
     unit: Mapped["Unit"] = relationship(back_populates="products")
-    recipe_ingredients: Mapped[list["RecipeIngredient"]] = relationship(back_populates="product")
+    recipe_ingredients: Mapped[list["RecipeIngredient"]] = relationship(
+        back_populates="product"
+    )
 
 
 class RecipeIngredient(Base):
     __tablename__ = "recipe_ingredients"
 
-    products_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), primary_key=True)
-    recipes_id: Mapped[int] = mapped_column(ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True)
+    products_id: Mapped[int] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"), primary_key=True
+    )
+    recipes_id: Mapped[int] = mapped_column(
+        ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True
+    )
     quantity: Mapped[Decimal] = mapped_column(Numeric(10, 3))
 
     product: Mapped["Product"] = relationship(back_populates="recipe_ingredients")
-    recipe: Mapped["Recipe"]  = relationship(back_populates="ingredients")
+    recipe: Mapped["Recipe"] = relationship(back_populates="ingredients")

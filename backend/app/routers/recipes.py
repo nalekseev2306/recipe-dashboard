@@ -3,26 +3,32 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.queries import base, recipes as q
+from app.db.queries import base
+from app.db.queries import recipes as q
 from app.dependencies import get_current_user, require_admin
 from app.models import CookingMethod, Dish, Product, Recipe, RecipeIngredient, User
 from app.schemas.pagination import Page
 from app.schemas.recipe import (
-    RecipeCreate, RecipeIngredientCreate, RecipeIngredientRead,
-    RecipeIngredientUpdate, RecipeRead, RecipeUpdate,
+    RecipeCreate,
+    RecipeIngredientCreate,
+    RecipeIngredientRead,
+    RecipeIngredientUpdate,
+    RecipeRead,
+    RecipeUpdate,
 )
 from app.services import recipes as service
 
 router = APIRouter(prefix="/recipes", tags=["Рецепты"])
 
 
-# TODO: Вынести в отдельный модуль ============================================
 def _check_refs(db: Session, data: dict) -> None:
     if "dishes_id" in data and db.get(Dish, data["dishes_id"]) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Блюдо не найдено")
-    if "cooking_methods_id" in data and db.get(CookingMethod, data["cooking_methods_id"]) is None:
+    if (
+        "cooking_methods_id" in data
+        and db.get(CookingMethod, data["cooking_methods_id"]) is None
+    ):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Способ приготовления не найден")
-# =============================================================================
 
 
 @router.get("", response_model=Page[RecipeRead], summary="Список рецептов")
@@ -86,9 +92,7 @@ def create_recipe(payload: RecipeCreate, db: Session = Depends(get_db)):
     summary="Изменить рецепт",
     dependencies=[Depends(get_current_user)],
 )
-def update_recipe(
-    recipe_id: int, payload: RecipeUpdate, db: Session = Depends(get_db)
-):
+def update_recipe(recipe_id: int, payload: RecipeUpdate, db: Session = Depends(get_db)):
     recipe = q.get_by_id(db, recipe_id)
     if recipe is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Рецепт не найден")
@@ -183,9 +187,7 @@ def update_ingredient(
     summary="Удалить ингредиент (администратор)",
     dependencies=[Depends(require_admin)],
 )
-def delete_ingredient(
-    recipe_id: int, product_id: int, db: Session = Depends(get_db)
-):
+def delete_ingredient(recipe_id: int, product_id: int, db: Session = Depends(get_db)):
     ing = q.get_ingredient(db, recipe_id, product_id)
     if ing is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Ингредиент не найден")

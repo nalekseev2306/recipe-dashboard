@@ -2,18 +2,21 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.queries import base, dishes as q
+from app.db.queries import base
+from app.db.queries import dishes as q
 from app.dependencies import get_current_user, require_admin
 from app.models import Country, Dish, DishType, Season, User
 from app.schemas.dish import (
-    DishCreate, DishRead, DishUpdate, DishWithRecipes,
+    DishCreate,
+    DishRead,
+    DishUpdate,
+    DishWithRecipes,
 )
 from app.schemas.pagination import Page
 
 router = APIRouter(prefix="/dishes", tags=["Блюда"])
 
 
-# TODO: Вынести в отдельный модуль ============================================
 def _check_refs(db: Session, data: dict) -> None:
     if "dish_types_id" in data and db.get(DishType, data["dish_types_id"]) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Тип блюда не найден")
@@ -21,7 +24,6 @@ def _check_refs(db: Session, data: dict) -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Страна не найдена")
     if "seasons_id" in data and db.get(Season, data["seasons_id"]) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Сезон не найден")
-# =============================================================================
 
 
 @router.get("", response_model=Page[DishRead], summary="Список блюд")

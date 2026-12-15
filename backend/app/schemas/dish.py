@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.reference import ReferenceRead
 from app.schemas.recipe import RecipeShort
+from app.schemas.reference import ReferenceRead
 
 
 class DishBase(BaseModel):

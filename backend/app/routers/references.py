@@ -5,22 +5,32 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.database import get_db
-from app.db.queries import base, references as ref_queries
-from app.dependencies import require_admin, get_current_user
+from app.db.queries import base
+from app.db.queries import references as ref_queries
+from app.dependencies import get_current_user, require_admin
 from app.models import (
-    Continent, CookingMethod, Country, DishType, ProductGroup, Season, Unit, User
+    Continent,
+    CookingMethod,
+    Country,
+    DishType,
+    ProductGroup,
+    Season,
+    Unit,
+    User,
 )
 from app.schemas.pagination import Page
 from app.schemas.reference import (
-    CountryCreate, CountryRead, CountryUpdate,
-    ReferenceCreate, ReferenceRead,
+    CountryCreate,
+    CountryRead,
+    CountryUpdate,
+    ReferenceCreate,
+    ReferenceRead,
 )
 
 router = APIRouter(prefix="/refs", tags=["Справочники"])
 countries_router = APIRouter(prefix="/countries", tags=["Страны"])
 
 
-# TODO: Вынести в отдельный модуль ============================================
 class ReferenceName(str, Enum):
     CONTINENTS = "continents"
     DISH_TYPES = "dish-types"
@@ -46,9 +56,6 @@ def _commit(db: Session, detail: str = "Нарушение ограничени�
     except IntegrityError:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, detail)
-# =============================================================================
-
-# TODO: Логику проверок вынести на отдельный уровень
 
 
 @router.get(
@@ -63,9 +70,7 @@ def list_references(
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
-    items, total = ref_queries.list_paginated(
-        db, REFERENCE_MODELS[name], skip, limit
-    )
+    items, total = ref_queries.list_paginated(db, REFERENCE_MODELS[name], skip, limit)
     return Page[ReferenceRead](items=items, total=total, skip=skip, limit=limit)
 
 
@@ -120,9 +125,7 @@ def update_reference(
     summary="Удалить запись справочника (администратор)",
     dependencies=[Depends(require_admin)],
 )
-def delete_reference(
-    name: ReferenceName, item_id: int, db: Session = Depends(get_db)
-):
+def delete_reference(name: ReferenceName, item_id: int, db: Session = Depends(get_db)):
     model = REFERENCE_MODELS[name]
     obj = base.get_by_id(db, model, item_id)
     if obj is None:
@@ -174,9 +177,7 @@ def create_country(payload: CountryCreate, db: Session = Depends(get_db)):
     summary="Изменить страну (администратор)",
     dependencies=[Depends(require_admin)],
 )
-def update_country(
-    item_id: int, payload: CountryUpdate, db: Session = Depends(get_db)
-):
+def update_country(item_id: int, payload: CountryUpdate, db: Session = Depends(get_db)):
     obj = base.get_by_id(db, Country, item_id)
     if obj is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Страна не найдена")

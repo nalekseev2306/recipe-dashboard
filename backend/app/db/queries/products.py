@@ -10,9 +10,7 @@ def _opts():
 
 
 def get_by_id(db: Session, product_id: int) -> Product | None:
-    return db.scalar(
-        select(Product).options(*_opts()).where(Product.id == product_id)
-    )
+    return db.scalar(select(Product).options(*_opts()).where(Product.id == product_id))
 
 
 def list_paginated(db: Session, skip: int, limit: int) -> tuple[list[Product], int]:

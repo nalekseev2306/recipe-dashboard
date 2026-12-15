@@ -2,24 +2,29 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.queries import base, products as q
+from app.db.queries import base
+from app.db.queries import products as q
 from app.dependencies import get_current_user, require_admin
 from app.models import Product, ProductGroup, Unit, User
 from app.schemas.pagination import Page
 from app.schemas.product import (
-    ProductCreate, ProductReadAdmin, ProductReadUser, ProductUpdate,
+    ProductCreate,
+    ProductReadAdmin,
+    ProductReadUser,
+    ProductUpdate,
 )
 
 router = APIRouter(prefix="/products", tags=["Продукты"])
 
 
-# TODO: Вынести в отдельный модуль ============================================
 def _check_refs(db: Session, data: dict) -> None:
-    if "product_groups_id" in data and db.get(ProductGroup, data["product_groups_id"]) is None:
+    if (
+        "product_groups_id" in data
+        and db.get(ProductGroup, data["product_groups_id"]) is None
+    ):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Группа продуктов не найдена")
     if "units_id" in data and db.get(Unit, data["units_id"]) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Единица измерения не найдена")
-# =============================================================================
 
 
 @router.get("", summary="Список продуктов")

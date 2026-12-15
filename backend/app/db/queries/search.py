@@ -7,22 +7,26 @@ def search_recipes_by_product(
 ) -> tuple[list[dict], int]:
     pattern = f"%{query}%"
 
-    total = db.scalar(
-        text(
-            """
+    total = (
+        db.scalar(
+            text(
+                """
             SELECT count(*)
             FROM recipes r
             JOIN recipe_ingredients ri ON ri.recipes_id = r.id
             JOIN products p ON p.id = ri.products_id
             WHERE p.name ILIKE :q
             """
-        ),
-        {"q": pattern},
-    ) or 0
+            ),
+            {"q": pattern},
+        )
+        or 0
+    )
 
-    rows = db.execute(
-        text(
-            """
+    rows = (
+        db.execute(
+            text(
+                """
             SELECT r.id AS recipe_id,
                    r.title AS recipe_title,
                    d.name AS dish_name,
@@ -38,9 +42,12 @@ def search_recipes_by_product(
             ORDER BY r.title, p.name
             LIMIT :limit OFFSET :skip
             """
-        ),
-        {"q": pattern, "limit": limit, "skip": skip},
-    ).mappings().all()
+            ),
+            {"q": pattern, "limit": limit, "skip": skip},
+        )
+        .mappings()
+        .all()
+    )
 
     # total = db.scalar(
     #     text(
@@ -76,6 +83,7 @@ def search_recipes_by_product(
     # ).mappings().all()
 
     return [dict(row) for row in rows], total
+
 
 # Пример
 # GET /search?q=<значение>

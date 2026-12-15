@@ -47,7 +47,7 @@ export function Pagination({ total, skip, limit, onChange }: PaginationProps) {
 
       <div className="flex flex-wrap items-center justify-center gap-4">
 
-        {/* Выбор количества строк */}
+
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted hidden sm:inline">Строк на странице:</span>
           <select
@@ -62,7 +62,7 @@ export function Pagination({ total, skip, limit, onChange }: PaginationProps) {
           </select>
         </div>
 
-        {/* Кнопки навигации */}
+
         <div className="flex items-center gap-1">
           <button
             onClick={() => goToPage(1)}
@@ -81,7 +81,7 @@ export function Pagination({ total, skip, limit, onChange }: PaginationProps) {
             <ChevronLeft size={18} />
           </button>
 
-          {/* Инпут для ввода страницы */}
+
           <div className="flex items-center gap-1 px-2">
             <input
               type="text"

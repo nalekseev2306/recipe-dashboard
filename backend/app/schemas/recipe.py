@@ -49,7 +49,7 @@ class RecipeShort(BaseModel):
 
 class RecipeRead(RecipeBase):
     model_config = ConfigDict(from_attributes=True)
-    
+
     id: int
     dish: ReferenceRead
     cooking_method: ReferenceRead

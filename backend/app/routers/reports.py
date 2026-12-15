@@ -10,8 +10,11 @@ from app.dependencies import get_current_user
 from app.models import Country, Recipe, User
 from app.schemas.pagination import Page
 from app.schemas.reports import (
-    CountryDishesReport, DishSearchItem, RecipeCaloriesItem,
-    RecipeCaloriesReport, RecipeProductsItem,
+    CountryDishesReport,
+    DishSearchItem,
+    RecipeCaloriesItem,
+    RecipeCaloriesReport,
+    RecipeProductsItem,
 )
 
 router = APIRouter(prefix="/reports", tags=["Отчёты"])

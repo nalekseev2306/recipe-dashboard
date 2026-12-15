@@ -1,8 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.queries import base
 from app.db.database import Base
+from app.db.queries import base
 
 ModelT = type[Base]
 
