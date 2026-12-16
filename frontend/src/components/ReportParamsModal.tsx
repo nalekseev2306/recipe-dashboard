@@ -100,7 +100,7 @@ export function ReportParamsModal({
           </option>
           {options.map((opt: any) => (
             <option key={opt.id} value={opt.id}>
-              {opt.name}
+              {opt.name ?? opt.title}
             </option>
           ))}
         </select>

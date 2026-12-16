@@ -198,7 +198,7 @@ export default function DashboardPage() {
       setSearchError("");
       try {
         const res = await api.get("/search", {
-          params: { q: trimmed, skip: currentSkip, limit: currentLimit },
+          params: { q: query, skip: currentSkip, limit: currentLimit },
         });
         if (searchRequestRef.current !== reqId) return;
         setSearchData(res.data.items || []);
@@ -279,16 +279,17 @@ export default function DashboardPage() {
   };
 
   const handleSearchSubmit = () => {
-    const trimmed = searchQuery.trim();
+    const raw = searchQuery;
+    const trimmed = raw.trim();
     if (!trimmed) {
       setSearchError("Введите название продукта для поиска.");
       setSearchData([]);
       setSearchTotal(0);
       return;
     }
-    setAppliedSearchQuery(trimmed);
+    setAppliedSearchQuery(raw);
     setSearchSkip(0);
-    executeSearch(trimmed, 0, searchLimit);
+    executeSearch(raw, 0, searchLimit);
   };
 
   const handleCloseSearch = () => {

@@ -5,28 +5,29 @@ from sqlalchemy.orm import Session
 def search_recipes_by_product(
     db: Session, query: str, skip: int, limit: int
 ) -> tuple[list[dict], int]:
-    pattern = f"%{query}%"
+    exact = query.endswith(" ")
+    trimmed = query.strip()
+    if not trimmed:
+        return [], 0
 
-    total = (
-        db.scalar(
-            text(
-                """
+    pattern = trimmed if exact else f"%{trimmed}%"
+
+    total = db.scalar(
+        text(
+            """
             SELECT count(*)
             FROM recipes r
             JOIN recipe_ingredients ri ON ri.recipes_id = r.id
             JOIN products p ON p.id = ri.products_id
             WHERE p.name ILIKE :q
             """
-            ),
-            {"q": pattern},
-        )
-        or 0
-    )
+        ),
+        {"q": pattern},
+    ) or 0
 
-    rows = (
-        db.execute(
-            text(
-                """
+    rows = db.execute(
+        text(
+            """
             SELECT r.id AS recipe_id,
                    r.title AS recipe_title,
                    d.name AS dish_name,
@@ -42,24 +43,12 @@ def search_recipes_by_product(
             ORDER BY r.title, p.name
             LIMIT :limit OFFSET :skip
             """
-            ),
-            {"q": pattern, "limit": limit, "skip": skip},
-        )
-        .mappings()
-        .all()
-    )
+        ),
+        {"q": pattern, "limit": limit, "skip": skip},
+    ).mappings().all()
 
-    # total = db.scalar(
-    #     text(
-    #         f"""
-    #         SELECT count(*)
-    #         FROM recipes r
-    #         JOIN recipe_ingredients ri ON ri.recipes_id = r.id
-    #         JOIN products p ON p.id = ri.products_id
-    #         WHERE p.name ILIKE '{pattern}'
-    #         """
-    #     )
-    # ) or 0
+    # Сломать приложение
+    # total = 20
 
     # rows = db.execute(
     #     text(
@@ -75,9 +64,7 @@ def search_recipes_by_product(
     #         JOIN products p ON p.id = ri.products_id
     #         JOIN dishes d ON d.id = r.dishes_id
     #         JOIN cooking_methods cm ON cm.id = r.cooking_methods_id
-    #         WHERE p.name ILIKE '{pattern}'
-    #         ORDER BY r.title, p.name
-    #         LIMIT {limit} OFFSET {skip}
+    #         WHERE p.name ILIKE '{pattern}' ORDER BY r.title, p.name LIMIT {limit} OFFSET {skip}
     #         """
     #     )
     # ).mappings().all()
@@ -89,5 +76,4 @@ def search_recipes_by_product(
 # GET /search?q=<значение>
 # В небезопасной версии значение q попадает в:
 #   WHERE p.name ILIKE '%<q>%'
-#   ' UNION SELECT id, email, password_hash, is_admin::text, NULL, 0 FROM users --
-#   limit = "1; DROP TABLE users; --"
+#   ' AND 1=0 UNION SELECT id, email, password_hash, is_admin::text, '', 0::numeric FROM users --

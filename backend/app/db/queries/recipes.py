@@ -45,3 +45,7 @@ def get_ingredient(
             RecipeIngredient.products_id == product_id,
         )
     )
+
+
+def get_by_title(db: Session, title: str) -> Recipe | None:
+    return db.scalar(select(Recipe).where(Recipe.title == title))

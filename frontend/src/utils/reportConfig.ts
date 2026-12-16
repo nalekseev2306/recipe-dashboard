@@ -27,16 +27,16 @@ export const REPORT_CONFIGS: ReportConfig[] = [
   {
     id: "recipe-total-calories",
     label: "Калорийность рецепта",
-    endpointTemplate: "/reports/recipe/{recipe_id}/total-calories",
+    endpointTemplate: "/reports/recipe/by-title/{recipe_title}/total-calories",
     paginated: false,
     fields: [
       {
-        name: "recipe_id",
-        label: "Идентификатор рецепта",
-        type: "number",
+        name: "recipe_title",
+        label: "Название рецепта",
+        type: "text",
         location: "path",
         required: true,
-        placeholder: "Например: 1",
+        placeholder: "Введите название рецепта",
       },
     ],
     columns: [
@@ -124,16 +124,16 @@ export const REPORT_CONFIGS: ReportConfig[] = [
   {
     id: "recipe-products",
     label: "Продукты рецепта",
-    endpointTemplate: "/reports/recipe/{recipe_id}/products",
+    endpointTemplate: "/reports/recipe/by-title/{recipe_title}/products",
     paginated: false,
     fields: [
       {
-        name: "recipe_id",
-        label: "Идентификатор рецепта",
-        type: "number",
+        name: "recipe_title",
+        label: "Название рецепта",
+        type: "text",
         location: "path",
         required: true,
-        placeholder: "Например: 1",
+        placeholder: "Введите название рецепта",
       },
     ],
     columns: [
